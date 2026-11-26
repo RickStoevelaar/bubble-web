@@ -1,0 +1,11 @@
+{
+  "note": "Round 12: the left Monsta stack is three sprites (feet rows 17, 18, 19, 12 px apart, mirror of the right stack); the draft emitted only two of them (touching sprites merged by clustering), the middle one at (3,18) was missing. Tiles verified cell by cell against the screenshot (symmetric, nothing hidden under the sprites).",
+  "enemies": [
+    { "type": "chaser", "col": 3, "row": 17, "delayTicks": 0 },
+    { "type": "chaser", "col": 3, "row": 18, "delayTicks": 0 },
+    { "type": "chaser", "col": 2, "row": 19, "delayTicks": 0 },
+    { "type": "chaser", "col": 28, "row": 17, "delayTicks": 0 },
+    { "type": "chaser", "col": 28, "row": 18, "delayTicks": 0 },
+    { "type": "chaser", "col": 29, "row": 19, "delayTicks": 0 }
+  ]
+}

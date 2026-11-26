@@ -14,4 +14,5 @@ export interface ArcadeBatch {
 
 export const ARCADE_BATCHES: readonly ArcadeBatch[] = [
   { name: "arcade 1-10", from: 1, to: 10, sha256: "3b612bd6c987fc943a577c334f93446fad5096a7972b3e196b1d0a2144b00eb0" },
+  { name: "arcade 11-20", from: 11, to: 20, sha256: "b5e422ba14675c4fc4d18203574c013ec7c4681a78a732804ee17a637927e1c2" },
 ];

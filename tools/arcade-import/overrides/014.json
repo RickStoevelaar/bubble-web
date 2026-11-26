@@ -1,0 +1,9 @@
+{
+  "note": "Round 14: (1) the draft dropped the block at (10,24): the small platform under the bubble item is two blocks wide (cols 9 and 10, mirror twin of cols 21-22 on the right), the second block is only partly covered by the item; (2) the diagonal chain of Monstas on the right is five sprites (feet at (16,7), (18,8), (19,9), (20,10), (21,12)); the draft merged the third one, (19,9), into its neighbours (touching sprites clustering) and emitted only four. Everything else (tiles, the two Mighta throwers) verified cell by cell.",
+  "tiles": [
+    { "row": 24, "text": "##.......##..........##.......##" }
+  ],
+  "addEnemies": [
+    { "type": "chaser", "col": 19, "row": 9, "delayTicks": 0 }
+  ]
+}

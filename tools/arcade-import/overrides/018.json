@@ -1,0 +1,6 @@
+{
+  "note": "Round 18: the pillar groups are 2 wide and 3 high (rows 4-6, 10-12, 16-18, 22-24 for cols 7-8, 15-16, 23-24). In the top group the draft missed three blocks hidden behind the two Zen-Chan sprites: (8,6), (23,6) and (24,6); the block edges are visible around the sprites and every other pillar has all three rows. Enemies (six Zen-Chan) verified.",
+  "tiles": [
+    { "row": 6, "text": "##.....##......##......##.....##" }
+  ]
+}
