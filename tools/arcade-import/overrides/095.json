@@ -1,0 +1,6 @@
+{
+  "note": "Round 95: the draft missed the block at (21,25), the right end of the lowest block row (picture row 24): the water bubble drifting at the bottom hides its lower half, but the top-left of the block and the shadow trail to its right are visible, and it mirrors the left end (col 10): the row spans cols 10-21 like the row above it. The two single blocks on engine row 4 (cols 4 and 27) are real (picture row 3, standing on the full-width block mass). Monsters: 4 Drunks and 3 Invaders (all thrower), 7 total, the drafted columns are within one column of the sprite centres (6, 8, 11, 15|16, 20|21, 23|24, 25|26).",
+  "tiles": [
+    { "row": 25, "text": "##........############........##" }
+  ]
+}

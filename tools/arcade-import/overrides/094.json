@@ -1,0 +1,6 @@
+{
+  "note": "Round 94: the draft missed two blocks of the bottom-left ledge on picture row 23 (engine row 24), cells (3,24) and (4,24), hidden behind Bub's head (a block texture strip and the right-hand shadow are visible around him). The ledge is the same 5-wide shape as the one on picture row 20 (engine row 21, cols 0-4) and mirrors the right-hand side (cols 27-31). Seven Zen-Chan (walker) and their cells verified (the lightning bubble at the top, (10..11, 2..3), is not an enemy).",
+  "tiles": [
+    { "row": 24, "text": "#####..##################..#####" }
+  ]
+}

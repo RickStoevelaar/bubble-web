@@ -1,0 +1,7 @@
+{
+  "note": "Round 97: the draft missed two blocks of the central pillar (cols 17-18, picture rows 11-16): (18,12) and (18,14) are hidden behind white glyphs (the '9' and the '!' of a score/exclamation bubble) drawn over them. Block edges are visible around both glyphs, the shadow strip right of col 18 starts at picture row 11 and runs continuously, and every other row of the pillar has both columns. Monsters (Monsta, 2 Hidegons, 2 Drunks, 2 Zen-Chan) verified: 5 across the top, 2 Zen-Chan in the two pockets.",
+  "tiles": [
+    { "row": 12, "text": "##....#########..##.######.##.##" },
+    { "row": 14, "text": "##....#########..##.######.##.##" }
+  ]
+}
