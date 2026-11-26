@@ -1,0 +1,15 @@
+{
+  "note": "Round 90: Task 7 (playability gate): moved breather (7,16) -> (6,16), breather (7,18) -> (6,18), breather (24,16) -> (25,16), breather (24,18) -> (25,18). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
+  "removeEnemies": [
+    { "col": 7, "row": 16 },
+    { "col": 7, "row": 18 },
+    { "col": 24, "row": 16 },
+    { "col": 24, "row": 18 }
+  ],
+  "addEnemies": [
+    { "type": "breather", "col": 6, "row": 16, "delayTicks": 0 },
+    { "type": "breather", "col": 6, "row": 18, "delayTicks": 0 },
+    { "type": "breather", "col": 25, "row": 16, "delayTicks": 0 },
+    { "type": "breather", "col": 25, "row": 18, "delayTicks": 0 }
+  ]
+}

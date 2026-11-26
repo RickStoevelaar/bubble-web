@@ -1,6 +1,12 @@
 {
-  "note": "Round 83: the draft dropped one block of the centre box's top bar: the Invader stands on it and hides it (picture r10 c16 = engine row 11, col 16). The bar is four cells wide (cols 14-17, mirror of the bottom bar), so (16,11) is solid. The green bubble at the bottom (cols 9-10, in the floor gap) is not an enemy and hides nothing (the floor gap cols 9-12 mirrors the ceiling). 7 enemies (6 Drunks + centre Invader) verified.",
+  "note": "Round 83: the draft dropped one block of the centre box's top bar: the Invader stands on it and hides it (picture r10 c16 = engine row 11, col 16). The bar is four cells wide (cols 14-17, mirror of the bottom bar), so (16,11) is solid. The green bubble at the bottom (cols 9-10, in the floor gap) is not an enemy and hides nothing (the floor gap cols 9-12 mirrors the ceiling). 7 enemies (6 Drunks + centre Invader) verified. Task 7 (playability gate): moved thrower (11,5) -> (10,5). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
   "tiles": [
     { "row": 11, "text": "##..........#.####.#..........##" }
+  ],
+  "removeEnemies": [
+    { "col": 11, "row": 5 }
+  ],
+  "addEnemies": [
+    { "type": "thrower", "col": 10, "row": 5, "delayTicks": 0 }
   ]
 }

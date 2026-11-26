@@ -1,11 +1,11 @@
 {
-  "note": "Round 39: the draft found only 3 of the 7 Zen-Chan. All seven sit in a row at row 25 (feet on the bottom wall or hovering over the bottom wrap gap, which is mid-air and drops in); cols from the sprite centres (3x px 220, 362, 437, 580, 727, 797, 937), neighbouring-column tolerance on the boundary cases. The draft's thrower at (25,25) ('invader, ambiguous colours') is a plain Zen-Chan: its palette is identical to the other six, and the guide names only Zen-Chan for this round. The green bubble under the sprite at col 10 is not an enemy. Tiles (pillars, the 8-shaped block with holes at rows 7, 9, 13, 15) verified cell by cell.",
+  "note": "Round 39: the draft found only 3 of the 7 Zen-Chan. All seven sit in a row at row 25 (feet on the bottom wall or hovering over the bottom wrap gap, which is mid-air and drops in); cols from the sprite centres (3x px 220, 362, 437, 580, 727, 797, 937), neighbouring-column tolerance on the boundary cases. The draft's thrower at (25,25) ('invader, ambiguous colours') is a plain Zen-Chan: its palette is identical to the other six, and the guide names only Zen-Chan for this round. The green bubble under the sprite at col 10 is not an enemy. Tiles (pillars, the 8-shaped block with holes at rows 7, 9, 13, 15) verified cell by cell. Task 7 (playability gate): moved walker (6,25) -> (5,25), walker (12,25) -> (11,25), walker (19,25) -> (20,25). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
   "enemies": [
-    { "type": "walker", "col": 6, "row": 25, "delayTicks": 0 },
+    { "type": "walker", "col": 5, "row": 25, "delayTicks": 0 },
     { "type": "walker", "col": 10, "row": 25, "delayTicks": 0 },
-    { "type": "walker", "col": 12, "row": 25, "delayTicks": 0 },
+    { "type": "walker", "col": 11, "row": 25, "delayTicks": 0 },
     { "type": "walker", "col": 15, "row": 25, "delayTicks": 0 },
-    { "type": "walker", "col": 19, "row": 25, "delayTicks": 0 },
+    { "type": "walker", "col": 20, "row": 25, "delayTicks": 0 },
     { "type": "walker", "col": 21, "row": 25, "delayTicks": 0 },
     { "type": "walker", "col": 25, "row": 25, "delayTicks": 0 }
   ]

@@ -1,10 +1,10 @@
 {
-  "note": "Round 82: the draft lost the three right-hand Drunks (green sprites in the right box stack, cols 22-23, feet rows 12/15/18 picture = engine 13/16/19; exact mirror of the three left ones at col 9). The Invader (15,4) and the left Drunks were fine; 7 enemies total (1 Invader + 6 Drunks) matches the guide text. Tiles verified cell by cell (ladder, boxes, side pillars); the small green blob peeking in through the ceiling gap at the top is a bubble, not an enemy.",
+  "note": "Round 82: the draft lost the three right-hand Drunks (green sprites in the right box stack, cols 22-23, feet rows 12/15/18 picture = engine 13/16/19; exact mirror of the three left ones at col 9). The Invader (15,4) and the left Drunks were fine; 7 enemies total (1 Invader + 6 Drunks) matches the guide text. Tiles verified cell by cell (ladder, boxes, side pillars); the small green blob peeking in through the ceiling gap at the top is a bubble, not an enemy. Task 7 (playability gate): moved thrower (9,13) -> (8,13), thrower (9,16) -> (8,16), thrower (9,19) -> (8,19). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
   "enemies": [
     { "type": "thrower", "col": 15, "row": 4, "delayTicks": 0 },
-    { "type": "thrower", "col": 9, "row": 13, "delayTicks": 0 },
-    { "type": "thrower", "col": 9, "row": 16, "delayTicks": 0 },
-    { "type": "thrower", "col": 9, "row": 19, "delayTicks": 0 },
+    { "type": "thrower", "col": 8, "row": 13, "delayTicks": 0 },
+    { "type": "thrower", "col": 8, "row": 16, "delayTicks": 0 },
+    { "type": "thrower", "col": 8, "row": 19, "delayTicks": 0 },
     { "type": "thrower", "col": 22, "row": 13, "delayTicks": 0 },
     { "type": "thrower", "col": 22, "row": 16, "delayTicks": 0 },
     { "type": "thrower", "col": 22, "row": 19, "delayTicks": 0 }

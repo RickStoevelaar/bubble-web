@@ -1,0 +1,7 @@
+{
+  "note": "Round 16: Task 7 (playability gate): removed (2,24), (29,24), (2,25), (29,25). The engine spawns the players at a fixed body centre (col 3 / col 28, x 28 / 228, 14 px body); the arcade's 16 px Bub stands 4 px further in, so these wall cells beside the spawn overlap the engine body (lint spawn-headroom). Walls block sideways movement, so once a player steps away it can never walk back onto its spawn spot, which turns every reach verdict of the round into a false one-way trap. Only the cells the 14 px spawn body overlaps are removed (rows 24-25 only).",
+  "tiles": [
+    { "row": 24, "text": "##.......##############.......##" },
+    { "row": 25, "text": "##.......##############.......##" }
+  ]
+}

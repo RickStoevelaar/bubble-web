@@ -1,6 +1,16 @@
 {
-  "note": "Round 78: the draft missed the block at (14,18), the left-pointing step of the right diamond on row 14 (the diamond's left edge steps 19, 18, 17 down rows 13-15, mirroring the left diamond's 13 on row 14); the draft row was asymmetric. Pyramid apex checked: the top Invader stands on the 2-wide apex at row 5, so nothing is hidden under the Invader stack; the cells under the sprites at (12,6),(13,6) are empty. Seven Invaders (all thrower) match; the two lower ones hover about one row above their platforms (animation frame) and keep the drafted ground row 11.",
+  "note": "Round 78: the draft missed the block at (14,18), the left-pointing step of the right diamond on row 14 (the diamond's left edge steps 19, 18, 17 down rows 13-15, mirroring the left diamond's 13 on row 14); the draft row was asymmetric. Pyramid apex checked: the top Invader stands on the 2-wide apex at row 5, so nothing is hidden under the Invader stack; the cells under the sprites at (12,6),(13,6) are empty. Seven Invaders (all thrower) match; the two lower ones hover about one row above their platforms (animation frame) and keep the drafted ground row 11. Task 7 (playability gate): moved thrower (14,5) -> (13,5), thrower (13,6) -> (12,6), thrower (17,5) -> (18,5). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
   "tiles": [
     { "row": 14, "text": "##...#..######....######..#...##" }
+  ],
+  "removeEnemies": [
+    { "col": 14, "row": 5 },
+    { "col": 13, "row": 6 },
+    { "col": 17, "row": 5 }
+  ],
+  "addEnemies": [
+    { "type": "thrower", "col": 13, "row": 5, "delayTicks": 0 },
+    { "type": "thrower", "col": 12, "row": 6, "delayTicks": 0 },
+    { "type": "thrower", "col": 18, "row": 5, "delayTicks": 0 }
   ]
 }

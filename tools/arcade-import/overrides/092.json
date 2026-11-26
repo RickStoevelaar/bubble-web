@@ -1,6 +1,7 @@
 {
-  "note": "Round 92: the draft missed the block at (4,24), the top of the one-block step at the bottom left: Bub's head hides it, but its top edge and the shadow it casts on its right are visible, and the pillar mirrors the right-hand one (cols 26-27 / 27 on rows 21-24; the left pillar has cols 4-5 on rows 21 and 24 and col 4 on rows 22-23). Everything else verified cell by cell with an overlay. Seven Zen-Chan (walker): the five on the 6-block platform / beside it and the two on the floor sit on tile boundaries (12|13, 14, 16, 18, 19|20 and 13, 18|19), the drafted columns are within one column of those.",
+  "note": "Round 92: the draft missed the block at (4,24), the top of the one-block step at the bottom left: Bub's head hides it, but its top edge and the shadow it casts on its right are visible, and the pillar mirrors the right-hand one (cols 26-27 / 27 on rows 21-24; the left pillar has cols 4-5 on rows 21 and 24 and col 4 on rows 22-23). Everything else verified cell by cell with an overlay. Seven Zen-Chan (walker): the five on the 6-block platform / beside it and the two on the floor sit on tile boundaries (12|13, 14, 16, 18, 19|20 and 13, 18|19), the drafted columns are within one column of those. Task 7 (playability gate): removed (4,24), (27,24), (2,25). The engine spawns the players at a fixed body centre (col 3 / col 28, x 28 / 228, 14 px body); the arcade's 16 px Bub stands 4 px further in, so these wall cells beside the spawn overlap the engine body (lint spawn-headroom). Walls block sideways movement, so once a player steps away it can never walk back onto its spawn spot, which turns every reach verdict of the round into a false one-way trap. Only the cells the 14 px spawn body overlaps are removed (rows 24-25 only).",
   "tiles": [
-    { "row": 24, "text": "##..##...##..........##...##..##" }
+    { "row": 24, "text": "##...#...##..........##...#...##" },
+    { "row": 25, "text": "##...#####............#####...##" }
   ]
 }

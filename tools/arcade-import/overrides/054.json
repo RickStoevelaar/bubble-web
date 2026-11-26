@@ -1,0 +1,7 @@
+{
+  "note": "Round 54: Task 7 (playability gate): removed (11,13), (11,14), (20,13), (20,14). The two side bars (rows 13-14) leave only 1-tile gaps at cols 2, 12 / 19, 29; the original's sprite drops through them, the engine's 14 px body cannot, so everything above the bars (reached by jumping up through them) was a one-way trap (lint reach-trap, 818 positions; no escape in the real sim with bubble-jumping either). Widening the inner gaps to 2 tiles (cols 11-12 / 19-20, open below) lets the body fall back down.",
+  "tiles": [
+    { "row": 13, "text": "##.########..#....#..########.##" },
+    { "row": 14, "text": "##.########..#....#..########.##" }
+  ]
+}

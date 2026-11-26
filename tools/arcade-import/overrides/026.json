@@ -1,6 +1,8 @@
 {
-  "note": "Round 26: the draft dropped the block at (23,26): the bottom block mass has a 2x3 hole at cols 27-28 (rows 23-25) and col 26 is solid on all three rows, but the top-left cell of col 26 was lost in the draft (its pixels are identical to the neighbouring block cells; only a dark shadow tick marks it). Everything else (tiles, the seven Mightas) verified cell by cell.",
+  "note": "Round 26: the draft dropped the block at (23,26): the bottom block mass has a 2x3 hole at cols 27-28 (rows 23-25) and col 26 is solid on all three rows, but the top-left cell of col 26 was lost in the draft (its pixels are identical to the neighbouring block cells; only a dark shadow tick marks it). Everything else (tiles, the seven Mightas) verified cell by cell. Task 7 (playability gate): removed (2,24), (29,24), (2,25), (29,25). The engine spawns the players at a fixed body centre (col 3 / col 28, x 28 / 228, 14 px body); the arcade's 16 px Bub stands 4 px further in, so these wall cells beside the spawn overlap the engine body (lint spawn-headroom). Walls block sideways movement, so once a player steps away it can never walk back onto its spawn spot, which turns every reach verdict of the round into a false one-way trap. Only the cells the 14 px spawn body overlaps are removed (rows 24-25 only).",
   "tiles": [
-    { "row": 23, "text": "###..######################..###" }
+    { "row": 23, "text": "###..######################..###" },
+    { "row": 24, "text": "##...######################...##" },
+    { "row": 25, "text": "##...######################...##" }
   ]
 }

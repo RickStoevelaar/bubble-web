@@ -1,6 +1,18 @@
 {
-  "note": "Round 65: the draft dropped the right-hand upper Invader at (19,10), the mirror twin of the Invader at (12,10) (the screenshot has Invader+Drunk on each side of the central pillars, 2 Invaders, 3 Drunks, 2 Hidegons = 7). Tiles verified cell by cell: the right wall is 3 columns wide from row 3 down (the picture shows it), and the bubble in the right ceiling gap hides no block.",
+  "note": "Round 65: the draft dropped the right-hand upper Invader at (19,10), the mirror twin of the Invader at (12,10) (the screenshot has Invader+Drunk on each side of the central pillars, 2 Invaders, 3 Drunks, 2 Hidegons = 7). Tiles verified cell by cell: the right wall is 3 columns wide from row 3 down (the picture shows it), and the bubble in the right ceiling gap hides no block. Task 7 (playability gate): removed (29,24), (29,25). The engine spawns the players at a fixed body centre (col 3 / col 28, x 28 / 228, 14 px body); the arcade's 16 px Bub stands 4 px further in, so these wall cells beside the spawn overlap the engine body (lint spawn-headroom). Walls block sideways movement, so once a player steps away it can never walk back onto its spawn spot, which turns every reach verdict of the round into a false one-way trap. Only the cells the 14 px spawn body overlaps are removed (rows 24-25 only). Task 7 (playability gate): moved thrower (12,10) -> (11,10), thrower (12,13) -> (11,13), thrower (19,13) -> (20,13), thrower (19,10) -> (20,10). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
+  "tiles": [
+    { "row": 24, "text": "##.......##..##..##..##.......##" },
+    { "row": 25, "text": "##............................##" }
+  ],
+  "removeEnemies": [
+    { "col": 12, "row": 10 },
+    { "col": 12, "row": 13 },
+    { "col": 19, "row": 13 }
+  ],
   "addEnemies": [
-    { "type": "thrower", "col": 19, "row": 10, "delayTicks": 0 }
+    { "type": "thrower", "col": 20, "row": 10, "delayTicks": 0 },
+    { "type": "thrower", "col": 11, "row": 10, "delayTicks": 0 },
+    { "type": "thrower", "col": 11, "row": 13, "delayTicks": 0 },
+    { "type": "thrower", "col": 20, "row": 13, "delayTicks": 0 }
   ]
 }

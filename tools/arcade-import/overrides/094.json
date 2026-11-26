@@ -1,6 +1,14 @@
 {
-  "note": "Round 94: the draft missed two blocks of the bottom-left ledge on picture row 23 (engine row 24), cells (3,24) and (4,24), hidden behind Bub's head (a block texture strip and the right-hand shadow are visible around him). The ledge is the same 5-wide shape as the one on picture row 20 (engine row 21, cols 0-4) and mirrors the right-hand side (cols 27-31). Seven Zen-Chan (walker) and their cells verified (the lightning bubble at the top, (10..11, 2..3), is not an enemy).",
+  "note": "Round 94: the draft missed two blocks of the bottom-left ledge on picture row 23 (engine row 24), cells (3,24) and (4,24), hidden behind Bub's head (a block texture strip and the right-hand shadow are visible around him). The ledge is the same 5-wide shape as the one on picture row 20 (engine row 21, cols 0-4) and mirrors the right-hand side (cols 27-31). Seven Zen-Chan (walker) and their cells verified (the lightning bubble at the top, (10..11, 2..3), is not an enemy). Task 7 (playability gate): moved walker (9,23) -> (8,23), walker (12,23) -> (11,23). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
   "tiles": [
     { "row": 24, "text": "#####..##################..#####" }
+  ],
+  "removeEnemies": [
+    { "col": 9, "row": 23 },
+    { "col": 12, "row": 23 }
+  ],
+  "addEnemies": [
+    { "type": "walker", "col": 8, "row": 23, "delayTicks": 0 },
+    { "type": "walker", "col": 11, "row": 23, "delayTicks": 0 }
   ]
 }

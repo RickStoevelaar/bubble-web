@@ -1,0 +1,10 @@
+{
+  "note": "Round 15: Task 7 (playability gate), two exits the original's sprite takes through 1-tile gaps, which the engine's 14 px body cannot pass (it always overlaps both neighbours and lands on them): (1) removed (3,12), (2,14), (3,16), (2,18): the way down from the upper-left area is the zigzag channel at cols 2-3 (a 1-tile hole at (2,12), teeth alternating on cols 2 and 3 at rows 14, 16, 18); without the teeth it is a clean 2-tile shaft back to the bottom floor (this restores the original's own route). (2) removed (28,7), (29,7): the long row-7 platform where the four Zen-Chan start (entered by falling through the bottom wrap gap) is left in the original through the 1-tile hole at (14,7) and the 1-tile channel below it; widening that channel would take 4 cells (col 15, rows 7-10), a 2-tile hole at the right end of the platform drops into the open right-hand area instead. Before: lint reach-trap (417 positions; the real sim with bubble-jumping found no way out either).",
+  "tiles": [
+    { "row": 7, "text": "##......######.#############..##" },
+    { "row": 12, "text": "##..####################......##" },
+    { "row": 14, "text": "##..#......................#..##" },
+    { "row": 16, "text": "##..#......................#..##" },
+    { "row": 18, "text": "##..#.####################.#..##" }
+  ]
+}

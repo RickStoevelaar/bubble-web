@@ -1,7 +1,17 @@
 {
-  "note": "Round 97: the draft missed two blocks of the central pillar (cols 17-18, picture rows 11-16): (18,12) and (18,14) are hidden behind white glyphs (the '9' and the '!' of a score/exclamation bubble) drawn over them. Block edges are visible around both glyphs, the shadow strip right of col 18 starts at picture row 11 and runs continuously, and every other row of the pillar has both columns. Monsters (Monsta, 2 Hidegons, 2 Drunks, 2 Zen-Chan) verified: 5 across the top, 2 Zen-Chan in the two pockets.",
+  "note": "Round 97: the draft missed two blocks of the central pillar (cols 17-18, picture rows 11-16): (18,12) and (18,14) are hidden behind white glyphs (the '9' and the '!' of a score/exclamation bubble) drawn over them. Block edges are visible around both glyphs, the shadow strip right of col 18 starts at picture row 11 and runs continuously, and every other row of the pillar has both columns. Monsters (Monsta, 2 Hidegons, 2 Drunks, 2 Zen-Chan) verified: 5 across the top, 2 Zen-Chan in the two pockets. Task 7 (playability gate): moved walker (13,11) -> (12,11). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used. Task 7 (playability gate): added one-tile ledges (3,21), (3,16), (3,11), (3,6). Player 1 spawns in the 4-tile channel at cols 2-5 (wall col 6 down to row 24; the only other opening, row 25 under the wall, is 1 tile high); the original climbs the 23-row channel on bubbles, the engine cannot (a bubble in the channel sits beside the player and pops as it rises; the real sim with bubble-jumping found no way out: lint reach-trap / spawn-disconnected). Four ledges 5 rows apart make a ladder up to the top platform.",
   "tiles": [
+    { "row": 6, "text": "##.#..#########..#########.##.##" },
+    { "row": 11, "text": "##.#..#.......#.....######.##.##" },
     { "row": 12, "text": "##....#########..##.######.##.##" },
-    { "row": 14, "text": "##....#########..##.######.##.##" }
+    { "row": 14, "text": "##....#########..##.######.##.##" },
+    { "row": 16, "text": "##.#..#########..##.######.##.##" },
+    { "row": 21, "text": "##.#..#########..#####.###.##.##" }
+  ],
+  "removeEnemies": [
+    { "col": 13, "row": 11 }
+  ],
+  "addEnemies": [
+    { "type": "walker", "col": 12, "row": 11, "delayTicks": 0 }
   ]
 }

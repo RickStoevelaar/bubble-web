@@ -1,5 +1,9 @@
 {
-  "note": "Round 72: the draft split the central Banebou stack wrongly (4 bouncers at rows 9,11,12,14). A zoom of the screenshot shows five Banebou heads, 12 px (one row) apart, with the bottom one's spring visible: bouncers at rows 10,11,12,13,14 in column 15 (sprites centred on the 15|16 boundary). The two Pulpul (7,15),(24,15) are correct (7 monsters, matching the guide: 5 Banebous + 2 PulPul). Tiles verified cell by cell, including the HI-TECH! letter blocks; no block is hidden behind the stack or the Pulpul.",
+  "note": "Round 72: the draft split the central Banebou stack wrongly (4 bouncers at rows 9,11,12,14). A zoom of the screenshot shows five Banebou heads, 12 px (one row) apart, with the bottom one's spring visible: bouncers at rows 10,11,12,13,14 in column 15 (sprites centred on the 15|16 boundary). The two Pulpul (7,15),(24,15) are correct (7 monsters, matching the guide: 5 Banebous + 2 PulPul). Tiles verified cell by cell, including the HI-TECH! letter blocks; no block is hidden behind the stack or the Pulpul. Task 7 (playability gate): added one-tile ledges (3,21), (3,16) / (28,21), (28,16). Each player spawns at the bottom of a closed 3-tile channel (cols 2-4 / 27-29, wall col 5 / 26 from row 11 down, one-way bar on top at row 11, 15 rows up); the original climbs it on bubbles. In the engine a bubble blown in a 3-tile channel is pushed back beside the player and pops as soon as the player rises into it (bubbles only bounce a player that is falling), so nobody ever left its spawn channel (lint spawn-sealed: 10 positions; the real sim with bubble-jumping found no way out). Two ledges 5 rows apart make it a ladder: floor -> (3,21) -> (3,16) -> up through the one-way bar onto row 11.",
+  "tiles": [
+    { "row": 16, "text": "##.#.#....................#.#.##" },
+    { "row": 21, "text": "##.#.#########....#########.#.##" }
+  ],
   "enemies": [
     { "type": "bouncer", "col": 15, "row": 10, "delayTicks": 0 },
     { "type": "bouncer", "col": 15, "row": 11, "delayTicks": 0 },

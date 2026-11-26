@@ -1,0 +1,13 @@
+{
+  "note": "Round 99: Task 7 (playability gate): moved chaser (6,22) -> (5,22), chaser (9,22) -> (8,22), thrower (13,15) -> (12,15). The monster sprite (16 px) sits on a tile boundary, so the start column is ambiguous by one; the engine centres the 14 px enemy body on the column centre (x = col*8+4), and from the drafted column the body started 3 px inside the wall beside it and walked straight into the wall at round start (sim: grounded inside a solid tile within 20 ticks). The other half of the sprite's span is used.",
+  "removeEnemies": [
+    { "col": 6, "row": 22 },
+    { "col": 9, "row": 22 },
+    { "col": 13, "row": 15 }
+  ],
+  "addEnemies": [
+    { "type": "chaser", "col": 5, "row": 22, "delayTicks": 0 },
+    { "type": "chaser", "col": 8, "row": 22, "delayTicks": 0 },
+    { "type": "thrower", "col": 12, "row": 15, "delayTicks": 0 }
+  ]
+}
