@@ -1,0 +1,15 @@
+{
+  "note": "Round 38: (1) the draft emitted the bouncer next to the blue bubble at (21,23): the bubble sits in the bouncer's row, the bouncer's spring bottom is at the same height as the other six, so its row is 24 (all seven stand on the row-25 floor); (2) the draft dropped the floor cells (21,25)-(23,25): the floor of the pit is continuous from col 5 to col 26 (mirror twin of the pillars), the bubble just covers it (floor visible on both sides and below the bubble; the bottom wrap gap is cols 19-22 only). Everything else verified cell by cell.",
+  "tiles": [
+    { "row": 25, "text": "##...######################...##" }
+  ],
+  "enemies": [
+    { "type": "bouncer", "col": 7, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 10, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 13, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 18, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 21, "row": 24, "delayTicks": 0 },
+    { "type": "bouncer", "col": 24, "row": 24, "delayTicks": 0 }
+  ]
+}

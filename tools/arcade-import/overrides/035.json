@@ -1,0 +1,15 @@
+{
+  "note": "Round 35: (1) the draft dropped two blocks at (7,12) and (24,12): the two ends of the row-13 side platforms have a block on top, partly hidden behind the Zen-Chan sprites (the tan block face and its shadow are visible at the sprite edge in the screenshot, and the pair is mirror-symmetric); (2) because of those blocks the two outer Zen-Chan (sprite centres on the 6|7 and 24|25 tile boundaries) are placed in columns 6 and 25 (neighbouring-column tolerance, mirror pair) instead of 7 and 24, which would now be inside a solid tile. Everything else (letters JUMP!, the big bubble shape, rows/types of the other 5 walkers) verified cell by cell.",
+  "tiles": [
+    { "row": 12, "text": "##.....#...##########...#.....##" }
+  ],
+  "enemies": [
+    { "type": "walker", "col": 6, "row": 12, "delayTicks": 0 },
+    { "type": "walker", "col": 10, "row": 12, "delayTicks": 0 },
+    { "type": "walker", "col": 21, "row": 12, "delayTicks": 0 },
+    { "type": "walker", "col": 25, "row": 12, "delayTicks": 0 },
+    { "type": "walker", "col": 9, "row": 20, "delayTicks": 0 },
+    { "type": "walker", "col": 23, "row": 20, "delayTicks": 0 },
+    { "type": "walker", "col": 15, "row": 25, "delayTicks": 0 }
+  ]
+}

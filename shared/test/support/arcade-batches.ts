@@ -16,4 +16,5 @@ export const ARCADE_BATCHES: readonly ArcadeBatch[] = [
   { name: "arcade 1-10", from: 1, to: 10, sha256: "3b612bd6c987fc943a577c334f93446fad5096a7972b3e196b1d0a2144b00eb0" },
   { name: "arcade 11-20", from: 11, to: 20, sha256: "b5e422ba14675c4fc4d18203574c013ec7c4681a78a732804ee17a637927e1c2" },
   { name: "arcade 21-30", from: 21, to: 30, sha256: "0a0b5af2dd9952530bc30e451738f2b4b8c1ad5f64d35703afc747015b03f212" },
+  { name: "arcade 31-40", from: 31, to: 40, sha256: "8781e17836ed0fd522ca9da5b90d5dab828320cc5926951c328b4261401205fa" },
 ];

@@ -1,0 +1,12 @@
+{
+  "note": "Round 32: the Pulpul pyramid is 1 + 3x2 sprites. Sprite centres in the screenshot are at x = 543 and 615 (3x px) for the pairs, i.e. tile columns 15 and 17, and 578 for the top one (column 16). The draft split the touching pairs into columns 15 and 16 (one tile apart, which would overlap the 24 px sprites by a full sprite width). Rows (11, 13, 15, 17), count (7), type and all tiles verified cell by cell.",
+  "enemies": [
+    { "type": "flyer", "col": 16, "row": 11, "delayTicks": 0 },
+    { "type": "flyer", "col": 15, "row": 13, "delayTicks": 0 },
+    { "type": "flyer", "col": 17, "row": 13, "delayTicks": 0 },
+    { "type": "flyer", "col": 15, "row": 15, "delayTicks": 0 },
+    { "type": "flyer", "col": 17, "row": 15, "delayTicks": 0 },
+    { "type": "flyer", "col": 15, "row": 17, "delayTicks": 0 },
+    { "type": "flyer", "col": 17, "row": 17, "delayTicks": 0 }
+  ]
+}
