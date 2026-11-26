@@ -20,10 +20,12 @@ import { TouchInput } from "./input/touch-dom";
 import { DeckView } from "./input/touch-view";
 import { Connection, NetError, type ConnState } from "./net";
 import { Sampler, watchLifecycle } from "./sampler";
-import { viewOf, type ShownError } from "./status";
+import { StateWait, viewOf, type ShownError } from "./status";
 import { computeLayout } from "./render/layout";
 import { render } from "./render/renderer";
+import { SheetKeeper, watchCanvasLoss } from "./render/sheet-keeper";
 import { buildSheet } from "./render/sprites";
+import { FrameGuard } from "./frame-guard";
 import { drawEnding, endingDone, endingKind } from "./screens/ending";
 import { CODE_START_TICKS, EndingClock, canSkip } from "./screens/ending-timeline";
 import { RememberOnce } from "./screens/super-code";
@@ -64,7 +66,8 @@ function boot(): void {
   const maybeCtx = canvas.getContext("2d");
   if (!maybeCtx) throw new Error("2d canvas context unavailable");
   const ctx: CanvasRenderingContext2D = maybeCtx;
-  const sheet = buildSheet(document);
+  // The sprite sheet lives in offscreen canvases a phone may wipe (context loss, background purge): rebuilt on return.
+  const sheets = new SheetKeeper(() => buildSheet(document));
   const devRound = parseDevRound(location.search);
 
   // Audio: one system for the page. Unlocked by the first gesture (iOS needs resume() inside it), muted by the
@@ -151,6 +154,12 @@ function boot(): void {
       watchDpr();
     }, { once: true });
   };
+  // After a canvas loss: fresh sprite canvases, and the main canvas re-sized (which also resets its transform,
+  // image smoothing and the deck's drawing).
+  watchCanvasLoss(window, document, canvas, () => {
+    sheets.rebuild();
+    layout();
+  });
   window.addEventListener("resize", layout);
   window.addEventListener("orientationchange", layout);
   watchDpr();
@@ -208,8 +217,11 @@ function boot(): void {
   );
 
   /** The one place that decides the banner text and the form's error line; the screen decides what is shown. */
+  /** Joined on the game screen but no snapshot yet for NO_STATE_MS: the banner says so instead of a silent black field. */
+  const stateWait = new StateWait();
+  let waiting = false;
   const applyView = (): void => {
-    const v = viewOf({ state: conn.connectionState, everJoined: flow.everJoined, error: lastError });
+    const v = viewOf({ state: conn.connectionState, everJoined: flow.everJoined, error: lastError, waiting });
     status.hidden = !flow.bannerVisible(v.statusText);
     status.textContent = v.statusText ?? "";
     if (flow.screen === "join") {
@@ -360,7 +372,16 @@ function boot(): void {
   }
 
   const installBtn = installInstallButton(window, el<HTMLButtonElement>("install"));
+  const fatal = el<HTMLElement>("fatal");
+  // Touch zones may swallow the click on the game screen; a pointer release always works.
+  el<HTMLButtonElement>("fatal-reload").addEventListener("pointerup", () => location.reload());
+  const guard = new FrameGuard({ onFatal: () => (fatal.hidden = false) });
   const frame = (now: number): void => {
+    requestAnimationFrame(frame); // first: a throwing draw must not stop the loop
+    guard.run(() => drawFrame(now));
+  };
+  const drawFrame = (now: number): void => {
+    const sheet = sheets.sheet;
     sampler?.frame(now);
     deckView.render(touch.pressed, touch.knob);
     const game = flow.game;
@@ -369,6 +390,12 @@ function boot(): void {
     const playing = screen === "game" || screen === "gameover" || screen === "ending";
     const view = playing ? (game?.viewState(now) ?? null) : null;
     if (view) lastView = view;
+    // Not reset by a reconnect: the watchdog replaces a silent socket every STALL_MS, which must not restart the wait.
+    const nowWaiting = stateWait.update(now, screen === "game" && view === null);
+    if (nowWaiting !== waiting) {
+      waiting = nowWaiting;
+      applyView();
+    }
     const want = musicFor(view, track);
     if (want !== track) {
       track = want;
@@ -416,7 +443,6 @@ function boot(): void {
         drawScores(ctx, sheet, { data: scoresData, page: scoresPage, own: ownRun, now });
         break;
     }
-    requestAnimationFrame(frame);
   };
 
   layout();
@@ -426,5 +452,12 @@ function boot(): void {
   requestAnimationFrame(frame);
 }
 
-boot();
+try {
+  boot();
+} catch (err) {
+  // e.g. a page shell from another build: say so instead of leaving a black page
+  console.error("boot failed", err);
+  const fatal = document.getElementById("fatal");
+  if (fatal) fatal.hidden = false;
+}
 registerServiceWorker(window);

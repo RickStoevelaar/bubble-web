@@ -58,24 +58,34 @@ async function precache() {
   );
 }
 
+async function fromCache(req) {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(req)) || (req.mode === "navigate" ? await cache.match("/") : undefined);
+}
+
 async function networkFirst(req) {
+  let res;
   try {
     // cache: "reload" skips the browser HTTP cache, so one file is never fresh while another is stale.
-    const res = await fetch(req, { cache: "reload" });
-    if (res.status === 200 && res.type === "basic") {
-      const copy = res.clone();
-      caches
-        .open(CACHE)
-        .then((c) => c.put(req, copy))
-        .catch(() => undefined);
-    }
-    return res;
+    res = await fetch(req, { cache: "reload" });
   } catch (err) {
-    const cache = await caches.open(CACHE);
-    const hit = (await cache.match(req)) || (req.mode === "navigate" ? await cache.match("/") : undefined);
+    const hit = await fromCache(req);
     if (hit) return hit;
     throw err;
   }
+  if (res.status === 200 && res.type === "basic") {
+    const copy = res.clone();
+    caches
+      .open(CACHE)
+      .then((c) => c.put(req, copy))
+      .catch(() => undefined);
+  } else if (res.status >= 500) {
+    // The proxy answers 502 while a deploy restarts the container: a failed main.js would leave a black page, so the
+    // cached copy (one consistent build) is the better answer. A 4xx is a real answer and passes through.
+    const hit = await fromCache(req).catch(() => undefined);
+    if (hit) return hit;
+  }
+  return res;
 }
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function") {

@@ -200,6 +200,38 @@
         font-size: 14px;
         text-align: center;
       }
+      #fatal {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: rgba(0, 0, 0, 0.85);
+        font: 16px system-ui, sans-serif;
+        color: #ffd36b;
+        text-align: center;
+        z-index: 10;
+      }
+      #fatal[hidden] {
+        display: none;
+      }
+      #fatal p {
+        margin: 0;
+      }
+      #fatal button {
+        min-height: 44px;
+        padding: 8px 28px;
+        font: bold 22px system-ui, sans-serif;
+        letter-spacing: 1px;
+        color: #10142a;
+        background: #ffe34a;
+        border: 3px solid #fff6b0;
+        border-bottom-color: #b89b00;
+        border-radius: 12px;
+        touch-action: manipulation;
+      }
       #status {
         position: absolute;
         left: 0;
@@ -236,6 +268,10 @@
       <button id="go-continue" type="button">CONTINUE</button>
       <button id="go-quit" type="button" class="quit">QUIT</button>
     </div>
-    <script defer src="main.js"></script>
+    <div id="fatal" role="alert" hidden>
+      <p>The game stopped drawing.</p>
+      <button id="fatal-reload" type="button" onclick="location.reload()">RELOAD</button>
+    </div>
+    <script defer src="main.js" onerror="document.getElementById('fatal').hidden = false"></script>
   </body>
 </html>

@@ -18,6 +18,26 @@ export interface StatusInput {
   everJoined: boolean;
   /** The most recent error since the last successful join, if any. */
   error: ShownError | null;
+  /** On the game screen and still no game state after NO_STATE_MS (see StateWait); shown only while joined. */
+  waiting?: boolean;
+}
+
+/** Joined without a single snapshot for this long: say so instead of showing a silent black field. */
+export const NO_STATE_MS = 3000;
+
+/** Tracks how long the game screen has been waiting for its first state. */
+export class StateWait {
+  private since: number | null = null;
+
+  /** `expecting`: on the game screen with nothing to draw (the banner itself only shows while joined). */
+  update(now: number, expecting: boolean): boolean {
+    if (!expecting) {
+      this.since = null;
+      return false;
+    }
+    this.since ??= now;
+    return now - this.since >= NO_STATE_MS;
+  }
 }
 
 export interface StatusView {
@@ -30,7 +50,7 @@ export interface StatusView {
 export function viewOf(i: StatusInput): StatusView {
   switch (i.state) {
     case "joined":
-      return { showJoin: false, statusText: null, errorText: null };
+      return { showJoin: false, statusText: i.waiting ? "connecting…" : null, errorText: null };
     case "reconnecting":
       return {
         showJoin: false,

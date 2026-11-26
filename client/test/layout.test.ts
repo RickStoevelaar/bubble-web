@@ -142,3 +142,20 @@ describe("landscape phones", () => {
     expect(l.fieldW).toBe(768);
   });
 });
+
+describe("computeLayout sweep (black-screen investigation)", () => {
+  it("never yields a zero, negative or non-finite size for any window and dpr, including tiny and transitional ones", () => {
+    const bad: string[] = [];
+    for (const dpr of [0, 0.5, 1, 1.25, 1.5, 2, 2.625, 2.75, 3, 3.5, 4, NaN, Infinity])
+      for (let w = 0; w <= 1400; w += 7)
+        for (let h = 0; h <= 1400; h += 7) {
+          const l = computeLayout(w, h, dpr);
+          const nums = [l.scale, l.cssScale, l.gameX, l.gameY, l.fieldW, l.fieldH];
+          if (!nums.every(Number.isFinite) || !Number.isInteger(l.scale) || l.scale < 1 || l.fieldW <= 0 || l.fieldH <= 0) {
+            bad.push(`${w}x${h}@${dpr}: ${JSON.stringify(l)}`);
+            if (bad.length > 5) break;
+          }
+        }
+    expect(bad).toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ERROR_TEXT, viewOf } from "../src/status";
+import { ERROR_TEXT, NO_STATE_MS, StateWait, viewOf } from "../src/status";
 
 describe("viewOf", () => {
   it("shows only the join form before the first join", () => {
@@ -51,5 +51,27 @@ describe("viewOf", () => {
 
   it("uses the friendlier full-room wording", () => {
     expect(ERROR_TEXT.full).toBe("The room is full — if you were just disconnected, try again in a few seconds.");
+  });
+});
+
+describe("waiting for the first state", () => {
+  it("shows the connecting banner while joined but no game state has arrived", () => {
+    expect(viewOf({ state: "joined", everJoined: true, error: null, waiting: true }).statusText).toBe("connecting…");
+    expect(viewOf({ state: "joined", everJoined: true, error: null, waiting: false }).statusText).toBeNull();
+  });
+
+  it("reconnecting wins over waiting", () => {
+    expect(viewOf({ state: "reconnecting", everJoined: true, error: null, waiting: true }).statusText).toBe("reconnecting…");
+  });
+
+  it("StateWait turns on only after NO_STATE_MS without a state, and resets once one arrives", () => {
+    const w = new StateWait();
+    expect(NO_STATE_MS).toBe(3000);
+    expect(w.update(1000, true)).toBe(false);
+    expect(w.update(1000 + NO_STATE_MS - 1, true)).toBe(false);
+    expect(w.update(1000 + NO_STATE_MS, true)).toBe(true);
+    expect(w.update(5000, false)).toBe(false); // a snapshot arrived (or we left the game screen)
+    expect(w.update(5001, true)).toBe(false); // the clock starts over
+    expect(w.update(5001 + NO_STATE_MS, true)).toBe(true);
   });
 });
