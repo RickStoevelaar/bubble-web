@@ -110,3 +110,10 @@ exactly the same set (the sim runs on both), so it would take the server reading
 (`validateLevelSet` already does the cheap check) and serving it, for example as `/levels.json`, with the client
 fetching it before joining and passing it to `ClientGame` and the renderer. Rooms saved on disk also refer to rounds by
 number, so changing the set under a saved room changes what that room plays. That is a design decision for the owner.
+
+## Arcade import (in progress)
+
+`tools/arcade-import` fetches the adamdawes.com round screenshots (`npm run arcade-import -w tools` -> `tools/arcade-import/cache/`,
+gitignored) and calibrates the tile grid. The screenshots are 387x315: 32 columns x 26 rows at a 12 px pitch, origin (1,1),
+top wall = picture row 0, floor = picture row 25. Picture row p is engine row p + 1 (`rowOffset` 1): round 1's platforms on
+picture rows 10/15/20 match the engine's rows 11/16/21; engine rows 0 and 27 are not in the picture and stay open.

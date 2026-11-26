@@ -5,3 +5,4 @@ data/
 dist-sheet/
 /audio-preview/
 .env
+tools/arcade-import/cache/
