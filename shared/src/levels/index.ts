@@ -13,3 +13,5 @@ export const LEVELS: LevelData[] = [TEST_LEVEL];
  * edit the JSON by hand): rounds 1-99 generated, round 100 the boss arena. The server and client both play this set.
  */
 export const GAME_LEVELS: LevelData[] = levelsJson as unknown as LevelData[];
+
+export * from "./arcade";
