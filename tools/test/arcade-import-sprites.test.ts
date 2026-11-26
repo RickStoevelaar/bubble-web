@@ -17,7 +17,7 @@ const load = (round: number) => {
   const img = decodeGif(readFileSync(join(cache, roundFile(round))));
   const cal = calibrate(img);
   const tiles = extractTiles(img, cal);
-  return { tiles, enemies: extractEnemies(img, cal, tiles) };
+  return { tiles, ...extractEnemies(img, cal, tiles) };
 };
 const cells = (es: ExtractedEnemy[]) => es.map((e) => `${e.type}@${e.col},${e.row}`).sort();
 /** Engine cap on enemies per round. */
@@ -41,6 +41,24 @@ describe.skipIf(!have)("arcade-import enemy extraction", () => {
     expect(enemies.every((e) => !e.floating && e.confidence >= 0.8)).toBe(true);
   });
 
+  it("hand-verified rounds (reviewer read them off the screenshots)", () => {
+    const r4 = load(4).enemies;
+    expect(r4).toHaveLength(6);
+    expect(r4.every((e) => e.type === "walker")).toBe(true);
+    const r20 = load(20).enemies;
+    expect(r20.filter((e) => e.type === "thrower")).toHaveLength(2);
+    expect(cells(r20.filter((e) => e.type === "flyer"))).toEqual(["flyer@15,12", "flyer@22,9", "flyer@9,9"]);
+    expect(r20).toHaveLength(5);
+    expect(cells(load(22).enemies)).toEqual(["flyer@13,13", "flyer@18,13", "flyer@23,13", "flyer@8,13"]);
+    const r50 = load(50).enemies;
+    expect(r50).toHaveLength(7);
+    expect(r50.every((e) => e.type === "thrower")).toBe(true);
+    for (const c of ["thrower@13,4", "thrower@18,4", "thrower@13,6", "thrower@18,6"]) expect(cells(r50)).toContain(c);
+    expect(cells(load(1).enemies)).toEqual(["walker@15,10", "walker@15,5", "walker@15,8"]);
+    expect(cells(load(86).enemies)).toHaveLength(1);
+    expect(cells(load(87).enemies)).toHaveLength(1);
+  });
+
   it("species map to the plan's engine types", () => {
     expect(SPECIES_TYPE).toEqual({
       "zen-chan": "walker", mighta: "thrower", hidegons: "breather", banebou: "bouncer",
@@ -57,8 +75,10 @@ describe.skipIf(!have)("arcade-import enemy extraction", () => {
     ];
     const lines: string[] = ["round  count  types                                   minConf  low-confidence / floating / guide mismatches"];
     const unmatchedGuide: string[] = [];
+    const rejectedLines: string[] = [];
     for (let round = 1; round <= 99; round++) {
-      const { tiles, enemies } = load(round);
+      const { tiles, enemies, rejected } = load(round);
+      for (const r of rejected) rejectedLines.push(`round ${round} rejected at (${r.col},${r.row}): ${r.reason}`);
       const again = load(round).enemies;
       expect(again, `round ${round} deterministic`).toEqual(enemies);
       expect(enemies.length, `round ${round} count`).toBeGreaterThanOrEqual(1);
@@ -83,7 +103,8 @@ describe.skipIf(!have)("arcade-import enemy extraction", () => {
       );
     }
     mkdirSync(join(root, "out"), { recursive: true });
-    writeFileSync(join(root, "out", "enemies-report.txt"), lines.join("\n") + "\n");
+    const out = [...lines, "", "REJECTED BLOBS (not emitted as enemies; review)", ...rejectedLines, "", `GUIDE MISMATCHES: ${unmatchedGuide.join(" ") || "none"}`, ""].join("\n");
+    writeFileSync(join(root, "out", "enemies-report.txt"), out);
     // The guide's prose is only a weak cross-check (it also names monsters it merely mentions): report, allow a few misses.
     expect(unmatchedGuide.length, `guide mismatches: ${unmatchedGuide.join(" ")}`).toBeLessThanOrEqual(12);
   });

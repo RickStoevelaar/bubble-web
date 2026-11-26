@@ -8,7 +8,7 @@ import { learnSignature, type Calibration } from "./grid";
  * solid tile at row+1 (place.ts: standing tile = platform row - 1). Picture tile row p is engine row p+1.
  */
 
-export interface Blob {
+export interface PixelBlob {
   /** Pixel bbox, inclusive. */
   x0: number;
   y0: number;
@@ -31,7 +31,6 @@ export interface ExtractedEnemy {
 
 const brightness = (img: Image, i: number): number => img.rgba[i]! + img.rgba[i + 1]! + img.rgba[i + 2]!;
 
-/** Connected (8-neighbour) non-background pixels outside solid tiles and their drop shadows. */
 const colourKey = (img: Image, i: number): number => (img.rgba[i]! << 16) | (img.rgba[i + 1]! << 8) | img.rgba[i + 2]!;
 
 /**
@@ -72,7 +71,7 @@ function tileColours(img: Image, cal: Calibration, solid: (c: number, r: number)
  */
 const MERGE_GAP = 3;
 const MIN_PART = 20;
-function mergeStacked(blobs: Blob[]): Blob[] {
+function mergeStacked(blobs: PixelBlob[]): PixelBlob[] {
   const list = blobs.slice();
   let changed = true;
   while (changed) {
@@ -96,7 +95,8 @@ function mergeStacked(blobs: Blob[]): Blob[] {
   return list;
 }
 
-export function findBlobs(img: Image, cal: Calibration, tiles: string[], strip: boolean = false): Blob[] {
+/** Connected (8-neighbour) non-background pixels outside solid tiles and their drop shadows. */
+export function findBlobs(img: Image, cal: Calibration, tiles: string[], strip: boolean = false): PixelBlob[] {
   const P = cal.pitch;
   const solid = (c: number, r: number): boolean => c < 0 || c >= cal.cols || r < 0 || r >= cal.rows ? false : tiles[r + cal.rowOffset]![c] === "#";
   const W = img.width;
@@ -119,13 +119,13 @@ export function findBlobs(img: Image, cal: Calibration, tiles: string[], strip: 
     }
   }
   const seen = new Uint8Array(W * img.height);
-  const blobs: Blob[] = [];
+  const blobs: PixelBlob[] = [];
   for (let sy = 0; sy < img.height; sy++) {
     for (let sx = 0; sx < W; sx++) {
       if (!mask[sy * W + sx] || seen[sy * W + sx]) continue;
       const stack = [sy * W + sx];
       seen[sy * W + sx] = 1;
-      const b: Blob = { x0: sx, y0: sy, x1: sx, y1: sy, pixels: [] };
+      const b: PixelBlob = { x0: sx, y0: sy, x1: sx, y1: sy, pixels: [] };
       while (stack.length > 0) {
         const k = stack.pop()!;
         const x = k % W;
@@ -153,7 +153,6 @@ export function findBlobs(img: Image, cal: Calibration, tiles: string[], strip: 
   }
   return mergeStacked(blobs);
 }
-
 
 /* ------------------------------------------------------------------ classification */
 
@@ -188,7 +187,7 @@ function colourClass(r: number, g: number, b: number): ColourClass {
 }
 
 /** Percentage of a blob's pixels per colour class. */
-export function colourShares(img: Image, b: Blob): Record<ColourClass, number> {
+export function colourShares(img: Image, b: PixelBlob): Record<ColourClass, number> {
   const out: Record<string, number> = {};
   for (const c of [...CLASSES, "other"]) out[c] = 0;
   for (const k of b.pixels) {
@@ -238,7 +237,7 @@ const SPRITE_PX = 24;
 const MAX_PIECE = 31;
 
 /** Cuts a blob into k equal slices along one axis. */
-function sliceBlob(img: Image, b: Blob, k: number, axis: "x" | "y"): Blob[] {
+function sliceBlob(img: Image, b: PixelBlob, k: number, axis: "x" | "y"): PixelBlob[] {
   const W = img.width;
   const lo = axis === "x" ? b.x0 : b.y0;
   const span = (axis === "x" ? b.x1 - b.x0 : b.y1 - b.y0) + 1;
@@ -255,7 +254,7 @@ function sliceBlob(img: Image, b: Blob, k: number, axis: "x" | "y"): Blob[] {
 }
 
 /** k-means on pixel coordinates, seeded by farthest points: separates sprites that touch. */
-function splitBlob(img: Image, b: Blob, k: number): Blob[] {
+function splitBlob(img: Image, b: PixelBlob, k: number): PixelBlob[] {
   const W = img.width;
   const pts = b.pixels.map((p) => [p % W, Math.floor(p / W)] as const);
   const centres: [number, number][] = [[pts[0]![0], pts[0]![1]]];
@@ -323,11 +322,6 @@ function pickCols(t: number): { primary: number; alt: number } {
 const AIRBORNE: ReadonlySet<EnemyType> = new Set<EnemyType>(["bouncer", "flyer"]);
 
 /**
- * Finds the monsters of a screenshot: blobs outside tiles and their shadows, minus Bub (green, in his spawn cell at the
- * bottom-left) and minus anything touching the top or bottom wall rows (bubbles over a wall gap). Position follows the
- * engine convention documented at the top of this file.
- */
-/**
  * True when the round's tile/shadow colours are (almost) absent from its well-formed isolated monsters, so stripping those
  * colours from the blobs cannot eat into a sprite (grey tiles with grey monsters, rounds 63, 89, 95 ..., are not stripped).
  */
@@ -345,13 +339,13 @@ function safeToStrip(img: Image, cal: Calibration, tiles: string[]): boolean {
  * with more pixels than one) re-cut from a version of the image where the tile and shadow colours are stripped, when that
  * is safe for the round (see safeToStrip). Well-formed blobs are never touched.
  */
-function withoutRemnants(img: Image, cal: Calibration, tiles: string[]): Blob[] {
+function withoutRemnants(img: Image, cal: Calibration, tiles: string[]): PixelBlob[] {
   const plain = findBlobs(img, cal, tiles);
-  const oversized = (b: Blob): boolean => b.x1 - b.x0 + 1 > MAX_SPRITE || b.y1 - b.y0 + 1 > MAX_SPRITE || b.pixels.length > FULL_PIXELS;
+  const oversized = (b: PixelBlob): boolean => b.x1 - b.x0 + 1 > MAX_SPRITE || b.y1 - b.y0 + 1 > MAX_SPRITE || b.pixels.length > FULL_PIXELS;
   if (!plain.some(oversized) || !safeToStrip(img, cal, tiles)) return plain;
   const stripped = findBlobs(img, cal, tiles, true);
-  const owner = new Map<number, Blob>();
-  const out: Blob[] = [];
+  const owner = new Map<number, PixelBlob>();
+  const out: PixelBlob[] = [];
   for (const b of plain) {
     if (!oversized(b)) {
       out.push(b);
@@ -365,19 +359,34 @@ function withoutRemnants(img: Image, cal: Calibration, tiles: string[]): Blob[] 
   return out;
 }
 
-export function extractEnemies(img: Image, cal: Calibration, tiles: string[]): ExtractedEnemy[] {
+/**
+ * Result of extractEnemies. `enemies` are EnemySpawn-compatible ({type,col,row,delayTicks}) plus confidence/floating/notes.
+ * `rejected` are blobs that were NOT turned into enemies (colours match no monster: items, bubbles, tile fragments,
+ * or no free cell), reported so a reviewer can look at them; `col,row` is where the blob's feet centre falls.
+ */
+export interface ExtractResult {
+  enemies: ExtractedEnemy[];
+  rejected: { col: number; row: number; reason: string }[];
+}
+
+/**
+ * Finds the monsters of a screenshot: blobs outside tiles and their shadows, minus Bub (green, in his spawn cell at the
+ * bottom-left) and minus anything touching the top or bottom wall rows (bubbles over a wall gap). Position follows the
+ * engine convention documented at the top of this file.
+ */
+export function extractEnemies(img: Image, cal: Calibration, tiles: string[]): ExtractResult {
   const P = cal.pitch;
   const solidEng = (c: number, r: number): boolean => c < 0 || c >= cal.cols || (r >= 0 && r < tiles.length && tiles[r]![c] === "#");
-  const inWallRows = (b: Blob): boolean => b.y0 >= cal.y0 + P && b.y1 < cal.y0 + (cal.rows - 1) * P;
+  const inWallRows = (b: PixelBlob): boolean => b.y0 >= cal.y0 + P && b.y1 < cal.y0 + (cal.rows - 1) * P;
   const raw = withoutRemnants(img, cal, tiles).filter((b) => b.pixels.length >= MIN_PIXELS && inWallRows(b));
-  const sprites: { b: Blob; split: boolean }[] = [];
+  const sprites: { b: PixelBlob; split: boolean }[] = [];
   for (const b of raw) {
     const w = b.x1 - b.x0 + 1;
     const h = b.y1 - b.y0 + 1;
     // Sprites are at most ~25 px square: split by clustering until no piece is larger (touching or overlapping monsters).
     let k = Math.max(1, Math.ceil(b.pixels.length / FULL_PIXELS));
     if (w <= MAX_SPRITE && h <= MAX_SPRITE) k = 1;
-    let parts: Blob[];
+    let parts: PixelBlob[];
     if (h <= MAX_SPRITE && w > MAX_SPRITE) {
       // A single row of abutting monsters (a sprite is 24 px wide): cut it into equal slices.
       parts = sliceBlob(img, b, Math.max(2, Math.round(w / SPRITE_PX)), "x");
@@ -397,6 +406,11 @@ export function extractEnemies(img: Image, cal: Calibration, tiles: string[]): E
   }
   const majority = votes.size === 1 ? [...votes.keys()][0]! : null;
   const out: ExtractedEnemy[] = [];
+  const rejected: ExtractResult["rejected"] = [];
+  const centreCell = (b: PixelBlob): { col: number; row: number } => ({
+    col: Math.floor(((b.x0 + b.x1 + 1) / 2 - cal.x0) / P),
+    row: Math.round((b.y1 + 1 - cal.y0) / P),
+  });
   for (const { b, split } of sprites) {
     const notes: string[] = [];
     const shares = colourShares(img, b);
@@ -420,16 +434,13 @@ export function extractEnemies(img: Image, cal: Calibration, tiles: string[]): E
     }
     // A colourless sliver cut off a cluster of touching sprites is tile remnant, not a monster.
     if (cls === null && split && w < 20) continue;
-    let confidence = 1;
-    let type: EnemyType = "walker";
     if (cls === null) {
-      confidence = 0;
-      notes.push(`unclassified colours ${JSON.stringify(Object.fromEntries(Object.entries(shares).map(([k, v]) => [k, Math.round(v)])))}`);
-    } else {
-      type = cls.type;
-      confidence = cls.confidence;
-      if (cls.confidence < 0.6) notes.push(`${cls.species} with ambiguous colours (${cls.confidence.toFixed(2)})`);
+      rejected.push({ ...centreCell(b), reason: `colours match no monster ${JSON.stringify(Object.fromEntries(Object.entries(shares).map(([k, v]) => [k, Math.round(v)])))}` });
+      continue;
     }
+    let confidence = cls.confidence;
+    const type: EnemyType = cls.type;
+    if (cls.confidence < 0.6) notes.push(`${cls.species} with ambiguous colours (${cls.confidence.toFixed(2)})`);
     if (split) {
       confidence = Math.min(confidence, 0.7);
       notes.push("touching sprites split by clustering");
@@ -472,16 +483,15 @@ export function extractEnemies(img: Image, cal: Calibration, tiles: string[]): E
         [col, row] = free;
         confidence = Math.min(confidence, 0.3);
       } else {
-        notes.push("INSIDE A SOLID TILE and no free neighbour");
-        confidence = 0;
+        rejected.push({ col, row, reason: "inside a solid tile and no free neighbouring cell" });
+        continue;
       }
     }
     const floating = ![1, 2, 3].some((k) => solidEng(col, row + k));
     if (floating) {
       notes.push(AIRBORNE.has(type) ? "airborne spawn (no floor within 3 rows)" : "ground monster drawn in mid air, more than 3 rows above any floor: drops in");
-      if (!AIRBORNE.has(type)) confidence = Math.min(confidence, 0.5);
     }
     out.push({ type, col, row, delayTicks: 0, confidence: Math.round(confidence * 100) / 100, floating, notes });
   }
-  return out.sort((a, b) => a.row - b.row || a.col - b.col);
+  return { enemies: out.sort((a, b) => a.row - b.row || a.col - b.col), rejected };
 }
