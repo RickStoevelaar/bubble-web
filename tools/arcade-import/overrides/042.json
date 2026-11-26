@@ -1,0 +1,6 @@
+{
+  "note": "Round 42: the draft left three 2-cell holes in the ceiling bar of the maze (engine row 6, cols 10-11, 15-16, 20-21), exactly where the three top Hidegons stand: their heads overlap that bar (platforms are one-way, the bar is 2 rows above the bar they stand on). In the screenshot the pink blocks are visible behind and around the sprite heads, and every other bar of the maze is continuous from wall to wall, so row 6 is solid. Everything else (7 Hidegons, positions) verified.",
+  "tiles": [
+    { "row": 6, "text": "################################" }
+  ]
+}

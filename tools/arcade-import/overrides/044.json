@@ -1,0 +1,7 @@
+{
+  "note": "Round 44 (SOS!!): (1) the draft left a one-cell hole at (12,19) in the solid band under the text; the screenshot shows the band continuous (stripes unbroken), so row 12 is solid wall to wall; (2) the six 2x2 floor blocks (cols 5-6, 9-10, 13-14, 17-18, 21-22, 25-26) are 2 rows tall (engine rows 23-24) but the draft only kept the visible cells of the lower row (cols 5, 14, 17, 26): the other six cells are hidden behind the seven Hidegons, whose bodies overlap the lower block row (the visible lower-row cells sit exactly at the outer ends of the blocks whose other cell is covered, and blocks 2 and 5 are fully covered). Row 24 is therefore the full 2-wide pattern. Enemies unchanged (7 Hidegons on the floor, 3 tiles apart; columns are on tile boundaries so +-1 col).",
+  "tiles": [
+    { "row": 12, "text": "################################" },
+    { "row": 24, "text": "###..##..##..##..##..##..##..###" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "note": "Round 46 (OUCH!!): the draft found 5 Banebous in the column of overlapping sprites at x ~ 15/16, but the screenshot shows 7: seven complete heads (the top one with the full face, the other six overlapped by the sprite below) spaced exactly 12 px = 1 tile apart, the lowest one with its spring on the platform at row 16 (feet row 15), so the feet rows are 9..15 (all in column 15; the stack centre is exactly on the 15|16 tile boundary). Tiles (OUCH!! letters, platforms) verified cell by cell with an overlay: all correct.",
+  "enemies": [
+    { "type": "bouncer", "col": 15, "row": 9, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 10, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 11, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 12, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 13, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 14, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 15, "delayTicks": 0 }
+  ]
+}
