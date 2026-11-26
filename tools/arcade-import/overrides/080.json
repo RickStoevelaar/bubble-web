@@ -1,0 +1,7 @@
+{
+  "note": "Round 80: the draft emitted a thrower at (8,25); that is the lightning bubble drifting over the left end of the row-24 platform, not an enemy (removed). The bubble hides the platform's left end: the rim and the block diamond right of the bubble show the platform starts at col 8, so (8,24) is solid (col 7 is empty: black rim pixels left of the bubble). The magenta object at (18,3) rejected by the importer is an item (a potion-like pickup), not a monster. One Zen-Chan (15,5) is visible; the guide text says Zen-Chan in the plural, but the screenshot shows only one sprite (possibly several share a spawn): count left at 1.",
+  "tiles": [
+    { "row": 24, "text": "##...#..################..#...##" }
+  ],
+  "removeEnemies": [{ "col": 8, "row": 25 }]
+}

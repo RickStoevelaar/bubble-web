@@ -1,0 +1,12 @@
+{
+  "note": "Round 72: the draft split the central Banebou stack wrongly (4 bouncers at rows 9,11,12,14). A zoom of the screenshot shows five Banebou heads, 12 px (one row) apart, with the bottom one's spring visible: bouncers at rows 10,11,12,13,14 in column 15 (sprites centred on the 15|16 boundary). The two Pulpul (7,15),(24,15) are correct (7 monsters, matching the guide: 5 Banebous + 2 PulPul). Tiles verified cell by cell, including the HI-TECH! letter blocks; no block is hidden behind the stack or the Pulpul.",
+  "enemies": [
+    { "type": "bouncer", "col": 15, "row": 10, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 11, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 12, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 13, "delayTicks": 0 },
+    { "type": "bouncer", "col": 15, "row": 14, "delayTicks": 0 },
+    { "type": "flyer", "col": 7, "row": 15, "delayTicks": 0 },
+    { "type": "flyer", "col": 24, "row": 15, "delayTicks": 0 }
+  ]
+}

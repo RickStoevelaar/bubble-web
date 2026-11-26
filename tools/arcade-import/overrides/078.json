@@ -1,0 +1,6 @@
+{
+  "note": "Round 78: the draft missed the block at (14,18), the left-pointing step of the right diamond on row 14 (the diamond's left edge steps 19, 18, 17 down rows 13-15, mirroring the left diamond's 13 on row 14); the draft row was asymmetric. Pyramid apex checked: the top Invader stands on the 2-wide apex at row 5, so nothing is hidden under the Invader stack; the cells under the sprites at (12,6),(13,6) are empty. Seven Invaders (all thrower) match; the two lower ones hover about one row above their platforms (animation frame) and keep the drafted ground row 11.",
+  "tiles": [
+    { "row": 14, "text": "##...#..######....######..#...##" }
+  ]
+}
