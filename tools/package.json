@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node arcade-import/build.mjs && node check-levels/build.mjs && node level-viewer/build.mjs && node gen-levels/build.mjs",
-    "arcade-import": "node arcade-import/build.mjs && node arcade-import/dist/cli.js",
+    "build": "node arcade-import/bundle.mjs && node check-levels/build.mjs && node level-viewer/build.mjs && node gen-levels/build.mjs",
+    "arcade-import": "node arcade-import/bundle.mjs && node arcade-import/dist/cli.js",
     "check-levels": "node check-levels/build.mjs && node check-levels/dist/cli.js",
     "gen-levels": "node gen-levels/build.mjs && node gen-levels/dist/cli.js",
+    "gen-arcade": "node arcade-import/bundle.mjs && node arcade-import/dist/gen-cli.js",
+    "arcade-viewer": "node level-viewer/build.mjs --serve --watch",
     "viewer": "node level-viewer/build.mjs --serve --watch"
   },
   "devDependencies": {

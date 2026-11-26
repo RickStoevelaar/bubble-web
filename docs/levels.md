@@ -117,3 +117,42 @@ number, so changing the set under a saved room changes what that room plays. Tha
 gitignored) and calibrates the tile grid. The screenshots are 387x315: 32 columns x 26 rows at a 12 px pitch, origin (1,1),
 top wall = picture row 0, floor = picture row 25. Picture row p is engine row p + 1 (`rowOffset` 1): round 1's platforms on
 picture rows 10/15/20 match the engine's rows 11/16/21; engine rows 0 and 27 are not in the picture and stay open.
+
+### Arcade set
+
+Credit: Level screenshots and notes: Adam Dawes, adamdawes.com/retrogaming. Owner ruling: only the layout (tiles) and the monster
+start positions are taken from the screenshots. Theme and flags of arcade round N are copied from classic round N, `drift` is empty,
+and round 100 is the classic boss arena, unchanged. No screenshot, pixel data or arcade colour table is committed: `tools/arcade-import/cache/`,
+`tools/arcade-import/out/` and the viewer's copied GIFs (`tools/level-viewer/dist/`) are gitignored.
+
+Pipeline: `fetch` (cache) -> `calibrate` (grid) -> `extractTiles` (`grid.ts`) -> `extractEnemies` (`sprites.ts`, species by colour, one
+spawn per monster, `delayTicks` 0) -> `inheritFromClassic` (`meta.ts`) -> `overrides/NNN.json` -> `build.ts` (`buildArcade`, enemies sorted by
+row, col, type) -> `shared/src/levels/arcade-levels.json` (same text format as `levels.json`: 2-space JSON, trailing newline).
+
+Regenerate:
+
+```
+npm run arcade-import -w tools     # once: downloads the screenshots into the cache
+npm run gen-arcade                 # writes shared/src/levels/arcade-levels.json, prints validateLevel warnings
+npm run arcade-viewer -w tools     # http://localhost:8081/arcade.html?round=N (or index.html?set=arcade&round=N)
+```
+
+The viewer shows the draft (tiles plus enemy letters W C T B O F, M toggles them) next to the original screenshot of the same round;
+left/right arrows change round. It must be served (fetch does not work from `file://`), hence the script.
+
+Overrides (`tools/arcade-import/overrides/NNN.json`, one per round, only where the extraction is wrong). Every file is validated strictly
+(unknown key, missing note, bad row index or row text throws, naming the file):
+
+```
+{
+  "note": "why this override exists",             // mandatory
+  "tiles": [{ "row": 11, "text": "<32 x # or .>" }],  // replaces a whole engine row (0..27)
+  "enemies": [{ "type": "walker", "col": 5, "row": 9, "delayTicks": 0 }],  // REPLACES the extracted list
+  "removeEnemies": [{ "col": 3, "row": 5 }],      // drops the enemies standing at those cells
+  "addEnemies": [{ "type": "walker", "col": 7, "row": 9, "delayTicks": 0 }],
+  "theme": 4, "flags": { "waterBubbles": true }   // replaces the inherited values
+}
+```
+
+Applied in the order tiles, enemies, removeEnemies, addEnemies, then sorted. The draft may still hold `validateLevel` problems (enemy in a
+solid tile, outside the grid); `gen-arcade` prints them as warnings and the review batches fix them with overrides.

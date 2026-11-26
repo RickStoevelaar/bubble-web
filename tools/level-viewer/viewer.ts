@@ -5,6 +5,9 @@ import { buildSheet } from "../../client/src/render/sprites";
 import { computeOverlay, normalizeLevelJson, parseLevelText } from "./overlay";
 import type { Overlay } from "./overlay";
 
+// ?set=arcade&round=N is the arcade review page (arcade.html).
+if (new URLSearchParams(location.search).get("set") === "arcade") location.replace(`arcade.html?round=${new URLSearchParams(location.search).get("round") ?? 1}`);
+
 /** Thin UI shell: all the maths lives in overlay.ts and the shared lint library. */
 
 const S = 3; // pixels per game pixel

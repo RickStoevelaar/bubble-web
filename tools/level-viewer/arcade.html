@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Arcade levels</title>
+    <style>
+      body { background: #181820; color: #ddd; font: 14px system-ui, sans-serif; margin: 12px; }
+      #bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+      #panes { display: flex; gap: 12px; flex-wrap: wrap; }
+      figure { margin: 0; }
+      figcaption { color: #999; margin-bottom: 4px; }
+      img { width: 774px; height: 630px; }
+      canvas, img { background: #000; image-rendering: pixelated; display: block; }
+      #roundNum { width: 4em; }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <button id="prev">&larr; prev</button>
+      <input id="roundNum" type="number" min="1" max="100" value="1" />
+      <button id="next">next &rarr;</button>
+      <label><input type="checkbox" id="markers" checked /> enemy markers (M)</label>
+      <span id="info"></span>
+    </div>
+    <div id="panes">
+      <figure><figcaption>Draft (arcade-levels.json)</figcaption><canvas id="view" width="774" height="630"></canvas></figure>
+      <figure><figcaption>Original screenshot (local cache, never committed)</figcaption><img id="shot" alt="original screenshot" /></figure>
+    </div>
+    <script src="arcade.js"></script>
+  </body>
+</html>
