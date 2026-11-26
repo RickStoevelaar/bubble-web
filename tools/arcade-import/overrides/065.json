@@ -1,0 +1,6 @@
+{
+  "note": "Round 65: the draft dropped the right-hand upper Invader at (19,10), the mirror twin of the Invader at (12,10) (the screenshot has Invader+Drunk on each side of the central pillars, 2 Invaders, 3 Drunks, 2 Hidegons = 7). Tiles verified cell by cell: the right wall is 3 columns wide from row 3 down (the picture shows it), and the bubble in the right ceiling gap hides no block.",
+  "addEnemies": [
+    { "type": "thrower", "col": 19, "row": 10, "delayTicks": 0 }
+  ]
+}

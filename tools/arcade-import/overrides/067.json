@@ -1,0 +1,4 @@
+{
+  "note": "Round 67: the draft emitted a thrower at (11,4); that is the lightning bubble item floating above the platform, not an enemy. The real monsters are the seven on the platform at row 12: Invader, Mighta, Banebou, Invader, Banebou, Mighta, Invader (all kept as drafted). Tiles verified cell by cell.",
+  "removeEnemies": [{ "col": 11, "row": 4 }]
+}

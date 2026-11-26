@@ -1,0 +1,6 @@
+{
+  "note": "Round 61: the draft missed two blocks hidden behind the Invader sprites at (6,8) and (6,23): a single block hangs under the bottom-right corner of the top-left mass (and mirrored under the top-right mass), partly visible behind the Invaders at (9,7) and (22,7) (block bevel and face edge are visible next to the sprite heads, the cells below them are empty black). Everything else verified cell by cell; the seven Invaders (all thrower) match the screenshot.",
+  "tiles": [
+    { "row": 6, "text": "##......#....#....#....#......##" }
+  ]
+}

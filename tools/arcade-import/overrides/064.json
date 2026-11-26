@@ -1,0 +1,11 @@
+{
+  "note": "Round 64: the column of six stacked Invaders (feet rows 9, 11, 13, 15, 17, 19) is all Invaders; the draft classified the second one, (21,11), as a walker because a water bubble overlaps it. Guide names only Invaders. Tiles verified cell by cell (the bubble in the ceiling gap hides no block).",
+  "enemies": [
+    { "type": "thrower", "col": 21, "row": 9, "delayTicks": 0 },
+    { "type": "thrower", "col": 21, "row": 11, "delayTicks": 0 },
+    { "type": "thrower", "col": 21, "row": 13, "delayTicks": 0 },
+    { "type": "thrower", "col": 21, "row": 15, "delayTicks": 0 },
+    { "type": "thrower", "col": 21, "row": 17, "delayTicks": 0 },
+    { "type": "thrower", "col": 21, "row": 19, "delayTicks": 0 }
+  ]
+}
