@@ -9,6 +9,7 @@ import {
   levelStats,
   lintLevel,
   lintRamp,
+  lintReport,
   type EnemySpawn,
   type LevelData,
   type LintIssue,
@@ -177,6 +178,18 @@ describe("player spawn rules", () => {
     const issues = lintLevel(mk({ tiles: put(CLOSED_ROWS, 24, 2, 6, "#") }));
     expect(errorCodes(issues)).toEqual(["spawn-headroom"]);
     expect(find(issues, "spawn-headroom")[0]).toMatchObject({ col: 3, row: 25 });
+  }, 120000);
+
+  it("overlapSpawns: a spawn overlapping a tile still reports spawn-headroom but gets the reach analysis", () => {
+    const low = put(CLOSED_ROWS, 24, 2, 6, "#");
+    expect(lintReport(mk({ tiles: low })).graph).toBeNull();
+    const rep = lintReport(mk({ tiles: low }), { overlapSpawns: true });
+    expect(errorCodes(rep.issues)).toEqual(["spawn-headroom"]);
+    expect(rep.graph).not.toBeNull();
+    expect(rep.stats.standingNodes).toBeGreaterThan(0);
+    // no floor at all still stops the analysis
+    const noFloor = CLOSED_ROWS.map((r) => r.slice(0, 3) + "." + r.slice(4));
+    expect(lintReport(mk({ tiles: noFloor }), { overlapSpawns: true }).graph).toBeNull();
   }, 120000);
 
   it("spawn-headroom: an explicit spawn tile with no solid tile below it", () => {
@@ -422,5 +435,15 @@ describe("lintRamp", () => {
     }));
     expect(find(lintRamp(long), "ramp-types", "warn").length).toBeGreaterThan(0);
     expect(find(lintRamp(long), "ramp-types", "error")).toEqual([]);
+  });
+  it("enemyRamp: false skips ramp-enemies and ramp-types but keeps the structural checks", () => {
+    const lv = ramp(40).map((l, i) => ({
+      ...l,
+      enemies: i < 2 ? [{ type: "thrower" as const, col: 6, row: 25, delayTicks: 0 }, ...Array.from({ length: 7 }, (_, k) => walker(8 + k, 25))] : [walker()],
+    }));
+    expect(find(lintRamp(lv), "ramp-enemies").length + find(lintRamp(lv), "ramp-types").length).toBeGreaterThan(0);
+    expect(lintRamp(lv, { enemyRamp: false })).toEqual([]);
+    lv[2] = { ...lv[2]!, theme: 10 };
+    expect(find(lintRamp(lv, { enemyRamp: false }), "ramp-theme", "error")).toEqual([expect.objectContaining({ round: 3 })]);
   });
 });

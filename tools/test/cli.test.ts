@@ -112,6 +112,19 @@ describe("check-levels run()", () => {
     expect(parsed(h).ramp.map((i) => i.code)).toContain("ramp-consecutive");
   }, 120000);
 
+  it("--arcade drops the enemy-ramp warnings only", () => {
+    const drop = [8, 8, 8, 2].map((n, i) => lv(i + 1, withLedge(6 + i), Array.from({ length: n }, (_, k) => walker(5 + k, 25))));
+    const h = harness({ "e.json": json(drop) });
+    expect(run(["--file", "e.json", "--no-reach", "--strict", "--json"], h.io)).toBe(1);
+    expect(parsed(h).ramp.map((i) => i.code)).toContain("ramp-enemies");
+    const off = harness({ "e.json": json(drop) });
+    expect(run(["--file", "e.json", "--no-reach", "--strict", "--arcade", "--json"], off.io)).toBe(0);
+    expect(parsed(off).ramp).toEqual([]);
+    const dup = harness({ "d.json": json([lv(1, withLedge(10)), lv(2, withLedge(10))]) });
+    expect(run(["--file", "d.json", "--no-reach", "--arcade", "--json"], dup.io)).toBe(1);
+    expect(parsed(dup).ramp.map((i) => i.code)).toContain("ramp-consecutive");
+  });
+
   it("--no-reach skips the standing analysis", () => {
     const h = harness({ "c.json": json(CLEAN) });
     expect(run(["--file", "c.json", "--no-reach", "--json"], h.io)).toBe(0);

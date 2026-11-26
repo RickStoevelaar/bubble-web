@@ -48,6 +48,7 @@ npm run check-levels -- --json              # machine-readable result
 npm run check-levels -- --max-nodes 5000    # cap on standing positions per level (default 20000)
 npm run check-levels -- --no-reach          # skip the slow reach analysis (not the real gate)
 npm run check-levels -- --file <levels.json>
+npm run check-levels -- --strict --arcade --file shared/src/levels/arcade-levels.json   # the arcade set (see below)
 ```
 
 Exit code 0 is clean, 1 lint errors (or warnings with `--strict`), 2 usage or file problems. The lint
@@ -62,6 +63,10 @@ Exit code 0 is clean, 1 lint errors (or warnings with `--strict`), 2 usage or fi
 - Ramp checks over the whole set: `ramp-rounds` (rounds 1..N in order), `ramp-theme` (0..9), `ramp-boss` (boss only in
   round 100), `ramp-flags`, `ramp-consecutive` and `ramp-duplicate` (repeated layouts), `ramp-enemies` (enemy count
   dropping by 4 or more against three rounds earlier, warning) and `ramp-types` (a type vanishing for too long, warning).
+  The last two describe the classic set's difficulty curve: `lintRamp(levels, { enemyRamp: false })` (CLI `--arcade`)
+  skips them.
+- `--arcade` also passes `overlapSpawns` to the lint: a spawn whose body overlaps a tile still reports `spawn-headroom`, but
+  the reach analysis runs from it anyway (players have no head collision; the original draws Bub over a tile in round 94).
 
 ## Viewer and contact sheets
 
@@ -157,3 +162,25 @@ Overrides (`tools/arcade-import/overrides/NNN.json`, one per round, only where t
 
 Applied in the order tiles, enemies, removeEnemies, addEnemies, then sorted. The draft may still hold `validateLevel` problems (enemy in a
 solid tile, outside the grid); `gen-arcade` prints them as warnings and the review batches fix them with overrides.
+
+### Arcade playability gate
+
+The arcade layouts were drawn for the original game's physics, and the engine is not changed for them, so the arcade set is
+gated by the same lint and sim smoke as the classic set, plus an explicit allowlist:
+
+- `shared/test/arcade-lint-*.test.ts` (about twelve rounds per file, support in `shared/test/support/arcadeLint.ts`) lint
+  every arcade round as `check-levels --arcade` does. Every issue must match an entry of
+  `shared/test/support/arcade-allowlist.ts` (round, code, the exact col/row the lint reports, and a one-line reason), and
+  every entry must still match an issue: a stale entry fails the test too. `arcade-lint-100.test.ts` also checks the
+  structural ramp rules and the allowlist's shape.
+- `shared/test/arcade-smoke-*.test.ts` run the classic smoke harness (`describeSmoke(from, to, ARCADE_LEVELS, ...)`) on the
+  arcade rounds: idle players and players walking right and firing, 900 ticks each, no exception, every number finite,
+  enemies leave the spawning state, no ground-bound enemy ends inside a solid tile.
+- Data fixes go through `tools/arcade-import/overrides/NNN.json` (the `note` says why, with the physics reason), then
+  `npm run gen-arcade` and the batch hash in `shared/test/support/arcade-batches.ts`, in the same commit.
+- Allowlist reasons in use: mid-air monster starts (the original draws them in the air; they fall at round start and the
+  reason names where they first stand in the sim), spots the real sim reaches by bubble-jumping or with the full jump (the
+  lint models neither), spawn ledges that are one-way entrances into one closed play area, one-way upward towers built from
+  full one-way floors (the same in the original), the flood fill behind `enemy-space` not passing one-way platforms, and
+  entries marked `OPEN:`: real one-way traps in the engine that the original avoids by dropping through 1-tile gaps, left
+  for an owner decision (see the Task 7 report).

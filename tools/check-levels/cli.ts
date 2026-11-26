@@ -14,12 +14,14 @@ export interface CliIO {
   defaultLevelsPath?: string;
 }
 
-const USAGE = `usage: check-levels [--file <levels.json>] [--range A-B] [--json] [--strict] [--no-reach] [--max-nodes N]
+const USAGE = `usage: check-levels [--file <levels.json>] [--range A-B] [--json] [--strict] [--no-reach] [--arcade] [--max-nodes N]
   --file     levels JSON (array of LevelData); default shared/src/levels/levels.json, else the built-in LEVELS
   --range    only lint rounds A..B (the ramp checks still see every level)
   --json     machine-readable output
   --strict   warnings fail the run too
   --no-reach skip the (slow) standing/trap analysis (the real gate runs it)
+  --arcade   lint an arcade set: skip the classic difficulty-curve warnings (ramp-enemies, ramp-types) and run the
+             reach analysis even from a spawn whose body overlaps a tile (spawn-headroom is still reported)
   --max-nodes N  cap on standing positions per level (default 20000); past it the level fails with reach-limit
 exit codes: 0 clean, 1 lint errors (or warnings with --strict), 2 usage or file problems`;
 
@@ -60,12 +62,14 @@ export function run(argv: string[], io: CliIO): number {
   let json = false;
   let strict = false;
   let reach = true;
+  let arcade = false;
   let maxNodes: number | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--json") json = true;
     else if (a === "--strict") strict = true;
     else if (a === "--no-reach") reach = false;
+    else if (a === "--arcade") arcade = true;
     else if (a === "--file") {
       file = argv[++i];
       if (file === undefined) {
@@ -138,7 +142,7 @@ export function run(argv: string[], io: CliIO): number {
     const round = roundOf(lv, i);
     if (!inRange(round)) return;
     try {
-      const rep = lintReport(lv as LevelData, { kind: hasBossSpawn(lv) ? "boss" : "normal", reach, ...(maxNodes !== undefined ? { maxNodes } : {}) });
+      const rep = lintReport(lv as LevelData, { kind: hasBossSpawn(lv) ? "boss" : "normal", reach, ...(arcade ? { overlapSpawns: true } : {}), ...(maxNodes !== undefined ? { maxNodes } : {}) });
       results.push({ round, enemies: rep.stats.enemyCount, nodes: rep.stats.standingNodes, status: statusOf(rep.issues), issues: rep.issues });
     } catch (e) {
       const issues: LintIssue[] = [{ severity: "error", code: "internal", message: `lint crashed: ${e instanceof Error ? e.message : String(e)}` }];
@@ -147,7 +151,7 @@ export function run(argv: string[], io: CliIO): number {
   });
   let ramp: LintIssue[];
   try {
-    ramp = lintRamp(levels as LevelData[]).filter((i) => i.round === undefined || inRange(i.round));
+    ramp = lintRamp(levels as LevelData[], { enemyRamp: !arcade }).filter((i) => i.round === undefined || inRange(i.round));
   } catch (e) {
     ramp = [{ severity: "error", code: "internal", message: `ramp lint crashed: ${e instanceof Error ? e.message : String(e)}` }];
   }

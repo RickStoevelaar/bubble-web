@@ -44,6 +44,12 @@ export interface LintOptions {
   minSpawnNodes?: number;
   /** Make `enemy-space` an error instead of a warning. */
   strictEnemies?: boolean;
+  /**
+   * Still run the reach analysis from a spawn whose body overlaps a solid tile (the `spawn-headroom` error is reported
+   * all the same). Players have no head collision, so such a spawn is playable; the arcade set needs this because the
+   * original game draws the player over a tile in a few rounds. A spawn with no floor still stops the analysis.
+   */
+  overlapSpawns?: boolean;
 }
 
 export interface LevelStats {
@@ -284,7 +290,7 @@ export function lintReport(level: LevelData, opts: LintOptions = {}): LintReport
     const why = standProblem(level, s);
     if (why !== null) {
       issues.push(err("spawn-headroom", `player ${i + 1} spawn tile (${s.col}, ${s.row}) ${why}`, s.col, s.row));
-      spawnsOk = false;
+      if (opts.overlapSpawns !== true || !why.startsWith("has no headroom")) spawnsOk = false;
     }
   });
   report.spawns = spawnTiles;
@@ -381,11 +387,19 @@ const enemiesKey = (lv: LevelData): string => (Array.isArray(lv.enemies) ? JSON.
 /** Longest stretch of rounds a type may be missing from before the ramp warns that it vanished. */
 const MAX_TYPE_GAP = 20;
 
+export interface RampOptions {
+  /**
+   * Check the enemy ramp (`ramp-enemies`, `ramp-types`), default true. These describe the classic set's designed
+   * difficulty curve; a set taken from elsewhere (the arcade set copies the original game's monster counts) passes false.
+   */
+  enemyRamp?: boolean;
+}
+
 /**
- * Checks a whole ordered level list: contiguous rounds from 1, themes 0..9, a sensible enemy ramp, no repeated
- * layouts, and the boss only in round 100.
+ * Checks a whole ordered level list: contiguous rounds from 1, themes 0..9, a sensible enemy ramp (unless
+ * `opts.enemyRamp` is false), no repeated layouts, and the boss only in round 100.
  */
-export function lintRamp(input: LevelData[]): LintIssue[] {
+export function lintRamp(input: LevelData[], opts: RampOptions = {}): LintIssue[] {
   const out: LintIssue[] = [];
   // Entries that are not levels (garbage in a levels file) become empty levels, which the rules then flag.
   const levels: LevelData[] = input.map((l) =>
@@ -409,6 +423,8 @@ export function lintRamp(input: LevelData[]): LintIssue[] {
     if (prev !== undefined) push({ ...err("ramp-duplicate", `round ${at1(i)} repeats round ${at1(prev)} (same tiles and same enemies)`), round: at1(i) });
     else seen.set(k, i);
   });
+
+  if (opts.enemyRamp === false) return out;
 
   // Enemy count ramp.
   const counts = levels.map(countOf);
