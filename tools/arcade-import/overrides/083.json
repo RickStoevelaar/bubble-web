@@ -1,0 +1,6 @@
+{
+  "note": "Round 83: the draft dropped one block of the centre box's top bar: the Invader stands on it and hides it (picture r10 c16 = engine row 11, col 16). The bar is four cells wide (cols 14-17, mirror of the bottom bar), so (16,11) is solid. The green bubble at the bottom (cols 9-10, in the floor gap) is not an enemy and hides nothing (the floor gap cols 9-12 mirrors the ceiling). 7 enemies (6 Drunks + centre Invader) verified.",
+  "tiles": [
+    { "row": 11, "text": "##..........#.####.#..........##" }
+  ]
+}

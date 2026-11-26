@@ -1,0 +1,7 @@
+{
+  "note": "Round 88: the two centre pit pillars (cols 14 and 17) are continuous from picture row 7 to the pit floor; the draft left cells (14,11),(14,12),(17,11),(17,12) empty because those cells use a different block pattern phase (the importer rejected them as non-monster fragments: orange 16 %, other 84 %). Confirmed on a zoomed crop that they are plain block cells. Seven Zen-Chan at the top (feet engine row 3, one over the gap of the top platform) are correct.",
+  "tiles": [
+    { "row": 11, "text": "##..##..#..#..#..#..#..#..##..##" },
+    { "row": 12, "text": "##..##..#..#..#..#..#..#..##..##" }
+  ]
+}

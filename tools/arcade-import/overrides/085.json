@@ -1,0 +1,6 @@
+{
+  "note": "Round 85: the middle bar (picture row 14 = engine row 15) runs the full width cols 3-27 like the bars above and below; the draft only had its two ends because the seven Invaders (drawn in front of it) hide its middle, but the bar is visible between the sprites. Invaders (7, thrower, feet on the lower bar, engine row 16) are correct.",
+  "tiles": [
+    { "row": 15, "text": "##.#########################..##" }
+  ]
+}
