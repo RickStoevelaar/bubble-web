@@ -56,11 +56,17 @@ export function calibrate(img: Image): Calibration {
   let last = img.width - 1;
   while (last > first && colFill(img, last) < FULL) last--;
   const estimate = (last - first) / 32;
-  const pitch = Math.abs(estimate - Math.round(estimate)) <= 0.25 ? Math.round(estimate) : estimate;
+  if (Math.abs(estimate - Math.round(estimate)) > 0.25) {
+    throw new Error(`calibrate: horizontal pitch ${estimate} is not within 0.25 px of an integer (wall extent ${first}..${last})`);
+  }
+  const pitch = Math.round(estimate);
   let top = 0;
   while (top < img.height && rowFill(img, top) < FULL) top++;
   let bottom = img.height - 1;
   while (bottom > top && rowFill(img, bottom) < FULL) bottom--;
+  if (Math.abs(first - top) > 2) {
+    throw new Error(`calibrate: left edge ${first} and top edge ${top} disagree by more than 2 px; cannot assume x0 = y0`);
+  }
   const rows = Math.round((bottom - top) / pitch);
   return { x0: top, y0: top, pitch, cols: 32, rows, rowOffset: ROW_OFFSET };
 }

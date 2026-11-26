@@ -11,6 +11,6 @@ if (cmd === "fetch") {
   await fetchAll(cacheDir);
   console.log("arcade-import: cache complete");
 } else {
-  console.error("usage: cli.js fetch");
+  console.error("usage: cli.js fetch   (npm run arcade-import -w tools -- fetch)");
   process.exit(2);
 }

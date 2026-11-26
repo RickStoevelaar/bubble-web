@@ -29,6 +29,7 @@ describe.skipIf(!have)("arcade-import grid calibration", () => {
 
   it("gives the identical calibration for every round", () => {
     const ref = calibrate(load(1));
+    expect(ref).toEqual({ x0: 1, y0: 1, pitch: 12, cols: 32, rows: 26, rowOffset: 1 });
     for (let round = 1; round <= 99; round++) expect(calibrate(load(round)), `round ${round}`).toEqual(ref);
   });
 
