@@ -1,0 +1,12 @@
+{
+  "note": "Round 29: the Monsta at the right of the middle (x pixel 242-265) has its feet at y=157 like the Monsta on the left (row 13), not row 14; the draft put it at (20,14), one row below the drawn sprite. The other five Monstas and the Mighta, and all tiles, verified.",
+  "enemies": [
+    { "type": "thrower", "col": 3, "row": 3, "delayTicks": 0 },
+    { "type": "chaser", "col": 22, "row": 7, "delayTicks": 0 },
+    { "type": "chaser", "col": 14, "row": 9, "delayTicks": 0 },
+    { "type": "chaser", "col": 5, "row": 13, "delayTicks": 0 },
+    { "type": "chaser", "col": 20, "row": 13, "delayTicks": 0 },
+    { "type": "chaser", "col": 11, "row": 18, "delayTicks": 0 },
+    { "type": "chaser", "col": 20, "row": 20, "delayTicks": 0 }
+  ]
+}

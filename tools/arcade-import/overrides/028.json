@@ -1,0 +1,12 @@
+{
+  "note": "Round 28: the seven Mightas are a single stack at col 15, one sprite every 12 px (feet rows 8, 9, 10, 11, 12, 13, 14, overlapping each other, the guide confirms seven); the draft clustered the overlapping sprites into five (rows 8, 9, 11, 13, 14). Tiles verified cell by cell (nothing hidden behind the stack).",
+  "enemies": [
+    { "type": "thrower", "col": 15, "row": 8, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 9, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 10, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 11, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 12, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 13, "delayTicks": 0 },
+    { "type": "thrower", "col": 15, "row": 14, "delayTicks": 0 }
+  ]
+}

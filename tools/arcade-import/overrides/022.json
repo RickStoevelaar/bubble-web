@@ -1,0 +1,6 @@
+{
+  "note": "Round 22: the lightning bubble item sits on the small platform at the bottom left and hid its two middle blocks. The platform is four blocks wide (cols 9-12, mirror twin of cols 19-22 on the right, the block edges are visible on both sides of the bubble); the draft only had cols 9 and 12. Everything else (tiles, the four Pulpuls, symmetric about the field centre) verified cell by cell.",
+  "tiles": [
+    { "row": 24, "text": "##.......####......####.......##" }
+  ]
+}

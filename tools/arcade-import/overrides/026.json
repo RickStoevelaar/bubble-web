@@ -1,0 +1,6 @@
+{
+  "note": "Round 26: the draft dropped the block at (23,26): the bottom block mass has a 2x3 hole at cols 27-28 (rows 23-25) and col 26 is solid on all three rows, but the top-left cell of col 26 was lost in the draft (its pixels are identical to the neighbouring block cells; only a dark shadow tick marks it). Everything else (tiles, the seven Mightas) verified cell by cell.",
+  "tiles": [
+    { "row": 23, "text": "###..######################..###" }
+  ]
+}
