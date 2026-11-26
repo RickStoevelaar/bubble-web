@@ -129,7 +129,7 @@ const LIVES_LAST_COL = 7;
  * Learns the round's block colours from the ceiling (picture row 0, cols 2..29): in every round the ceiling is built from the
  * same blocks as the platforms, whereas the side walls can differ (round 8 has a patterned wall and grey platforms).
  */
-function learnSignature(img: Image, cal: Calibration): Set<number> {
+export function learnSignature(img: Image, cal: Calibration): Set<number> {
   const counts = new Map<number, number>();
   let total = 0;
   for (let col = 2; col < cal.cols - 2; col++) {
