@@ -87,3 +87,109 @@ export function isLit(img: Image, cal: Calibration, col: number, row: number): b
   }
   return lit >= 5;
 }
+
+/**
+ * Samples a cell's own pixels only: the 6x6 block at offsets 6..11 of the 12 px cell. A block's drop shadow spills
+ * 5-6 px right of and below it, i.e. into offsets 0..5 of the neighbouring cell, so this region never holds the
+ * shadow of another cell.
+ */
+const OWN_FROM = 6;
+const pixelKey = (img: Image, x: number, y: number): number => {
+  const i = (y * img.width + x) * 4;
+  return (img.rgba[i]! << 16) | (img.rgba[i + 1]! << 8) | img.rgba[i + 2]!;
+};
+const ownPixels = (img: Image, cal: Calibration, col: number, row: number): number[] => {
+  const keys: number[] = [];
+  for (let dy = OWN_FROM; dy < cal.pitch; dy++) {
+    for (let dx = OWN_FROM; dx < cal.pitch; dx++) {
+      keys.push(pixelKey(img, cal.x0 + col * cal.pitch + dx, cal.y0 + row * cal.pitch + dy));
+    }
+  }
+  return keys;
+};
+
+/** Colours covering at least this share of the ceiling's lit pixels belong to the round's block signature. */
+const SIGNATURE_SHARE = 0.03;
+/** A cell is a block when at least this share of its own pixels carry signature colours. */
+const BLOCK_SHARE = 0.5;
+/** A cell that is not a block but has at least this share of non-black pixels is a sprite (monster, Bub, lives icon...). */
+const SPRITE_SHARE = 0.2;
+/**
+ * Blocks of one round are drawn from 1-2 common tile images (100-600 cells) plus rare phase variants (a pillar or a pair of
+ * platform cells drawn with another pattern phase, 4-12 cells). A sprite that happens to share the block colours (monsters
+ * on a grey round, a bubble over the ceiling gap) also yields cells that pass the colour test, but each as a rare pattern.
+ * Rare patterns (fewer cells than this) therefore only count as blocks when a 4-neighbour cell has the identical pattern
+ * (a block variant is drawn in runs, a sprite's neighbouring cells show different parts of the sprite).
+ */
+const COMMON_PATTERN_COUNT = 20;
+/** The lives icons are drawn over the floor in its leftmost cells; sprite cells there are wall. */
+const LIVES_LAST_COL = 7;
+
+/**
+ * Learns the round's block colours from the ceiling (picture row 0, cols 2..29): in every round the ceiling is built from the
+ * same blocks as the platforms, whereas the side walls can differ (round 8 has a patterned wall and grey platforms).
+ */
+function learnSignature(img: Image, cal: Calibration): Set<number> {
+  const counts = new Map<number, number>();
+  let total = 0;
+  for (let col = 2; col < cal.cols - 2; col++) {
+    for (const k of ownPixels(img, cal, col, 0)) {
+      if (k === 0) continue;
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+      total++;
+    }
+  }
+  const sig = new Set<number>();
+  for (const [k, n] of counts) if (n / total >= SIGNATURE_SHARE) sig.add(k);
+  return sig;
+}
+
+/**
+ * Extracts the engine tile grid (28 rows of 32 chars, '#' solid / '.' empty) from a screenshot. A cell is solid when most
+ * of its own (shadow-free) pixels have the block colours learned from the ceiling, so sprites (monsters, Bub, bubbles)
+ * and the black background are empty and a block's drop shadow never makes its neighbour solid. The sprite-covered
+ * parts that are really wall are forced: columns 0-1 and 30-31 in every row (the round number is printed over the left
+ * wall), and sprite cells in the floor row's left part (the lives icons sit on the floor, where blocks are not looked for). Engine row r is picture row
+ * r - 1; engine row 0 repeats the ceiling (picture row 0) and engine row 27 the floor (picture row 25).
+ */
+export function extractTiles(img: Image, cal: Calibration): string[] {
+  const sig = learnSignature(img, cal);
+  const isLives = (row: number, col: number) => row === cal.rows - 1 && col <= LIVES_LAST_COL;
+  const n = cal.pitch - OWN_FROM;
+  const area = n * n;
+  type Cell = { keys: number[]; coloured: boolean; lit: number; pattern: string };
+  const cells: Cell[][] = [];
+  const patternCount = new Map<string, number>();
+  for (let row = 0; row < cal.rows; row++) {
+    const line: Cell[] = [];
+    for (let col = 0; col < cal.cols; col++) {
+      const keys = ownPixels(img, cal, col, row);
+      const coloured = keys.filter((k) => sig.has(k)).length / area >= BLOCK_SHARE;
+      const pattern = keys.join(",");
+      if (coloured && col >= 2 && col < cal.cols - 2 && !isLives(row, col)) patternCount.set(pattern, (patternCount.get(pattern) ?? 0) + 1);
+      line.push({ keys, coloured, lit: keys.filter((k) => k !== 0).length / area, pattern });
+    }
+    cells.push(line);
+  }
+  const pic: string[] = [];
+  for (let row = 0; row < cal.rows; row++) {
+    let line = "";
+    for (let col = 0; col < cal.cols; col++) {
+      const c = cells[row]![col]!;
+      let solid = false;
+      if (c.coloured && !isLives(row, col) && col >= 2 && col < cal.cols - 2) {
+        solid =
+          (patternCount.get(c.pattern) ?? 0) >= COMMON_PATTERN_COUNT ||
+          [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dc, dr]) => {
+            const o = cells[row + dr!]?.[col + dc!];
+            return o !== undefined && o.coloured && o.pattern === c.pattern;
+          });
+      }
+      if (!solid && isLives(row, col) && c.lit >= SPRITE_SHARE) solid = true;
+      if (col < 2 || col >= cal.cols - 2) solid = true;
+      line += solid ? "#" : ".";
+    }
+    pic.push(line);
+  }
+  return Array.from({ length: cal.rows + 2 }, (_, r) => pic[Math.min(Math.max(r - cal.rowOffset, 0), cal.rows - 1)]!);
+}
