@@ -1,0 +1,12 @@
+{
+  "note": "Round 10: the enemy at (7,8) is a Zen-Chan (walker; grey body, blue wind-up key like its mirror twin at (24,8)), the draft classified it as an Invader/thrower (confidence 0.40). The guide names 4 Zen-Chan + 3 Monsta for this round, which matches 4 walkers + 3 chasers. Tiles verified cell by cell against the screenshot (symmetric, nothing hidden under the sprites).",
+  "enemies": [
+    { "type": "walker", "col": 7, "row": 8, "delayTicks": 0 },
+    { "type": "walker", "col": 24, "row": 8, "delayTicks": 0 },
+    { "type": "chaser", "col": 15, "row": 10, "delayTicks": 0 },
+    { "type": "chaser", "col": 14, "row": 12, "delayTicks": 0 },
+    { "type": "chaser", "col": 17, "row": 12, "delayTicks": 0 },
+    { "type": "walker", "col": 15, "row": 25, "delayTicks": 0 },
+    { "type": "walker", "col": 16, "row": 25, "delayTicks": 0 }
+  ]
+}

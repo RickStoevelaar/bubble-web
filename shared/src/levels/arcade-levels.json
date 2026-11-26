@@ -601,7 +601,7 @@
     ],
     "enemies": [
       {
-        "type": "thrower",
+        "type": "walker",
         "col": 7,
         "row": 8,
         "delayTicks": 0
