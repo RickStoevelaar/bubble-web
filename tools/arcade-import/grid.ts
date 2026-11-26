@@ -19,8 +19,8 @@ export interface Calibration {
  * grid has 28. The picture is the arcade's 25+1 row playfield with the HUD rows cropped away; compared with
  * shared/src/levels/levels.json round 1 (platforms on engine rows 11, 16, 21; floor on 26-27; row 0 the wrap row) the
  * round 1 platforms sit on picture rows 10, 15, 20, so picture row p is engine row p + 1. The top wall lands on engine
- * row 1 and the floor on engine row 26; engine rows 0 and 27 are not in the picture and stay open ('.'), which is what the
- * engine's vertical wrap expects above the top and below the bottom.
+ * row 1 and the floor on engine row 26; engine row 0 repeats the ceiling (picture row 0) and engine row 27 repeats the
+ * floor (picture row 25), so ceiling and floor are 2 tiles thick and the wrap gaps are preserved.
  */
 export const ROW_OFFSET = 1;
 

@@ -2,6 +2,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GAME_LEVELS } from "@bubble/shared";
+import { roundFile } from "./fetch";
 import { buildArcadeReport, serializeArcade } from "./build";
 
 // Bundled to tools/arcade-import/dist/gen-cli.js.
@@ -9,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const cacheDir = join(here, "..", "cache");
 const out = resolve(here, "..", "..", "..", "shared", "src", "levels", "arcade-levels.json");
 
-if (!existsSync(join(cacheDir, "round01_large.gif"))) {
+if (!existsSync(join(cacheDir, roundFile(1)))) {
   console.error(`gen-arcade: screenshot cache missing at ${cacheDir}. Run "npm run arcade-import -w tools" (fetch) first.`);
   process.exit(1);
 }

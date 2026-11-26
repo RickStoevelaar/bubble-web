@@ -116,7 +116,8 @@ number, so changing the set under a saved room changes what that room plays. Tha
 `tools/arcade-import` fetches the adamdawes.com round screenshots (`npm run arcade-import -w tools` -> `tools/arcade-import/cache/`,
 gitignored) and calibrates the tile grid. The screenshots are 387x315: 32 columns x 26 rows at a 12 px pitch, origin (1,1),
 top wall = picture row 0, floor = picture row 25. Picture row p is engine row p + 1 (`rowOffset` 1): round 1's platforms on
-picture rows 10/15/20 match the engine's rows 11/16/21; engine rows 0 and 27 are not in the picture and stay open.
+picture rows 10/15/20 match the engine's rows 11/16/21; engine rows 1 and 26 are picture rows 0 (ceiling) and 25 (floor); engine row 0 repeats the ceiling and engine row 27 repeats the floor, so
+ceiling and floor are 2 tiles thick and the wrap gaps are preserved.
 
 ### Arcade set
 
