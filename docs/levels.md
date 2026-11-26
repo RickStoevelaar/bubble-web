@@ -170,9 +170,9 @@ gated by the same lint and sim smoke as the classic set, plus an explicit allowl
 
 - `shared/test/arcade-lint-*.test.ts` (about twelve rounds per file, support in `shared/test/support/arcadeLint.ts`) lint
   every arcade round as `check-levels --arcade` does. Every issue must match an entry of
-  `shared/test/support/arcade-allowlist.ts` (round, code, the exact col/row the lint reports, and a one-line reason), and
-  every entry must still match an issue: a stale entry fails the test too. `arcade-lint-100.test.ts` also checks the
-  structural ramp rules and the allowlist's shape.
+  `shared/test/support/arcade-allowlist.ts` (round, code, severity, the case of the code where it covers several, the
+  exact col/row the lint reports, and a one-line reason), and every entry must still match an issue: a stale entry fails
+  the test too. `arcade-lint-100.test.ts` also checks the structural ramp rules, the allowlist's shape and pins the OPEN set.
 - `shared/test/arcade-smoke-*.test.ts` run the classic smoke harness (`describeSmoke(from, to, ARCADE_LEVELS, ...)`) on the
   arcade rounds: idle players and players walking right and firing, 900 ticks each, no exception, every number finite,
   enemies leave the spawning state, no ground-bound enemy ends inside a solid tile.
@@ -182,5 +182,8 @@ gated by the same lint and sim smoke as the classic set, plus an explicit allowl
   reason names where they first stand in the sim), spots the real sim reaches by bubble-jumping or with the full jump (the
   lint models neither), spawn ledges that are one-way entrances into one closed play area, one-way upward towers built from
   full one-way floors (the same in the original), the flood fill behind `enemy-space` not passing one-way platforms, and
-  entries marked `OPEN:`: real one-way traps in the engine that the original avoids by dropping through 1-tile gaps, left
-  for an owner decision (see the Task 7 report).
+  entries whose reason starts with `OPEN (owner decision):`: real one-way traps in the engine that the original avoids by
+  dropping through 1-tile gaps, spots nobody was found to reach, and monsters whose start cell cannot hold the 14 px body.
+  The owner ruled that they stay allowlisted as known gaps (engine unchanged). `ARCADE_OPEN_UNLINTED` in the same file lists
+  the OPEN gaps the lint does not report (monsters in 2-tile cups); `arcade-lint-100.test.ts` pins both OPEN sets (keys and
+  count), so adding or removing one is a deliberate edit.

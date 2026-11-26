@@ -140,14 +140,17 @@ function runAnalysis(level: LevelData, spawns: readonly { col: number; row: numb
  * (centre on the tile, feet on the floor below), so its real PLAYER_SIZE footprint must be empty and the tile under
  * the spawn solid.
  */
-function standProblem(level: LevelData, s: { col: number; row: number }): string | null {
-  if (!isInt(s.col) || !isInt(s.row) || s.col < 0 || s.col >= GRID_W || s.row < 0 || s.row >= GRID_H) return "is outside the grid";
-  if (!isSolid(level, s.col, s.row + 1)) return "has no solid tile under it";
+/** What is wrong with a spawn tile: off the grid, nothing to stand on, or a body that overlaps a tile. */
+type StandProblem = { kind: "outside" | "no-floor" | "overlap"; text: string };
+
+function standProblem(level: LevelData, s: { col: number; row: number }): StandProblem | null {
+  if (!isInt(s.col) || !isInt(s.row) || s.col < 0 || s.col >= GRID_W || s.row < 0 || s.row >= GRID_H) return { kind: "outside", text: "is outside the grid" };
+  if (!isSolid(level, s.col, s.row + 1)) return { kind: "no-floor", text: "has no solid tile under it" };
   const [p] = startsOfTiles([s]);
   const half = PLAYER_SIZE / 2;
   for (let ty = Math.floor((p!.y - half) / TILE); ty <= Math.floor((p!.y + half - 0.001) / TILE); ty++) {
     for (let tx = Math.floor((p!.x - half) / TILE); tx <= Math.floor((p!.x + half - 0.001) / TILE); tx++) {
-      if (isSolid(level, tx, ty)) return `has no headroom: the ${PLAYER_SIZE} px body overlaps a solid tile at (${tx}, ${ty}) (it needs 2 empty rows over its width)`;
+      if (isSolid(level, tx, ty)) return { kind: "overlap", text: `has no headroom: the ${PLAYER_SIZE} px body overlaps a solid tile at (${tx}, ${ty}) (it needs 2 empty rows over its width)` };
     }
   }
   return null;
@@ -289,8 +292,8 @@ export function lintReport(level: LevelData, opts: LintOptions = {}): LintReport
     spawnTiles.push(s);
     const why = standProblem(level, s);
     if (why !== null) {
-      issues.push(err("spawn-headroom", `player ${i + 1} spawn tile (${s.col}, ${s.row}) ${why}`, s.col, s.row));
-      if (opts.overlapSpawns !== true || !why.startsWith("has no headroom")) spawnsOk = false;
+      issues.push(err("spawn-headroom", `player ${i + 1} spawn tile (${s.col}, ${s.row}) ${why.text}`, s.col, s.row));
+      if (opts.overlapSpawns !== true || why.kind !== "overlap") spawnsOk = false;
     }
   });
   report.spawns = spawnTiles;
