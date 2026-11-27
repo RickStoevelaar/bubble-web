@@ -1,4 +1,4 @@
-import { SUPER_CODE } from "@bubble/shared";
+import { SUPER_CODE, levelSet } from "@bubble/shared";
 import type { ClientMsg, LevelData } from "@bubble/shared";
 import { RateLimiter, Room, realTimers, verifyPin } from "./room";
 import type { Persist, RoomOptions, SocketLike } from "./room";
@@ -68,12 +68,16 @@ export class RoomManager {
         return;
       }
       // Dev shortcut: only for a NEW room, only with allowDev, only an in-range integer; otherwise silently ignored.
+      // Only the room's creator chooses the level set; later joiners' msg.set is ignored (Room.join reports the room's own).
+      const set = msg.set === "arcade" ? "arcade" : "classic";
+      const setLen = (set === "arcade" ? levelSet("arcade") : this.levels).length;
       const sr = msg.startRound;
       const startRound =
-        this.opts.allowDev === true && sr !== undefined && Number.isInteger(sr) && sr >= 1 && sr <= this.levels.length ? sr : undefined;
+        this.opts.allowDev === true && sr !== undefined && Number.isInteger(sr) && sr >= 1 && sr <= setLen ? sr : undefined;
       room = new Room(msg.room, this.levels, this.persist, {
         ...this.opts,
         startRound,
+        set,
         superMode: superRoom,
         limiter: this.limiter,
         onSuspend: (r) => {

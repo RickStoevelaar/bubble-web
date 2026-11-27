@@ -1,3 +1,4 @@
+import { isLevelSetId } from "@bubble/shared";
 import type { ClientMsg } from "@bubble/shared";
 
 export const MAX_MSG_BYTES = 4096;
@@ -28,6 +29,7 @@ export function parseClientMsg(data: unknown): ClientMsg | null {
       const msg: ClientMsg = { t: "join", room: m.room.toUpperCase(), pin: m.pin, name: name || DEFAULT_NAME };
       if (m.rejoinToken !== undefined) msg.rejoinToken = m.rejoinToken as string;
       if (m.startRound !== undefined) msg.startRound = m.startRound as number;
+      if (isLevelSetId(m.set)) msg.set = m.set; // anything else is treated as absent, never a reject
       return msg;
     }
     case "input":

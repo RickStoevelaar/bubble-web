@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { Sim, TICK_RATE, SNAPSHOT_RATE } from "@bubble/shared";
-import type { ClientMsg, GameState, LevelData, ServerMsg, SimEvent } from "@bubble/shared";
+import { Sim, TICK_RATE, SNAPSHOT_RATE, ARCADE_LEVELS } from "@bubble/shared";
+import type { ClientMsg, GameState, LevelData, LevelSetId, ServerMsg, SimEvent } from "@bubble/shared";
 import type { ScoreEntry } from "./persist";
 import { parseClientMsg } from "./validate";
 
@@ -14,8 +14,9 @@ export interface SocketLike {
 }
 
 export interface Persist {
-  load(code: string): GameState | undefined;
-  save(code: string, state: GameState): void;
+  load(code: string): (GameState & { set?: unknown }) | undefined;
+  /** `state.set` is the room's level set; absent in old saves (= classic). */
+  save(code: string, state: GameState & { set?: LevelSetId }): void;
   remove(code: string): void;
   /**
    * Seat records (rejoin token + name per hero) kept next to the save so a token stays meaningful across a suspend or
@@ -73,6 +74,8 @@ export interface RoomOptions {
    * Ignored when the room was restored from a save.
    */
   startRound?: number;
+  /** Level set of a NEW run (default classic). A room restored from a save uses the saved set instead. */
+  set?: LevelSetId;
   /** Fixed seed for the new run (tests); random otherwise. */
   seed?: number;
   /** Shared per-IP failed-PIN limiter; each room makes its own when omitted. */
@@ -235,10 +238,17 @@ export class Room {
   private readonly now: () => number;
   private readonly timers: Timers;
   private readonly limiter: RateLimiter;
+  /** The room's level set; fixed for the room's life (a restored save wins over opts.set). */
+  private roomSet: LevelSetId;
+  private levels: LevelData[];
+
+  get set(): LevelSetId {
+    return this.roomSet;
+  }
 
   constructor(
     public code: string,
-    private levels: LevelData[],
+    classicLevels: LevelData[],
     private persist: Persist,
     private opts: RoomOptions,
   ) {
@@ -246,9 +256,15 @@ export class Room {
     this.timers = opts.timers ?? realTimers;
     this.limiter = opts.limiter ?? new RateLimiter(this.now);
     const saved = persist.load(code);
+    const savedSet: LevelSetId | undefined =
+      typeof saved === "object" && saved !== null ? (saved.set === "arcade" ? "arcade" : "classic") : undefined;
+    this.roomSet = savedSet ?? (opts.set === "arcade" ? "arcade" : "classic");
+    this.levels = this.roomSet === "arcade" ? ARCADE_LEVELS : classicLevels;
+    const levels = this.levels;
     if (usableState(saved, levels)) {
       try {
-        this.sim = Sim.restore(levels, saved);
+        const { set: _set, ...state } = saved;
+        this.sim = Sim.restore(levels, state as GameState);
         this.scoreRecorded = this.sim.state.runOver;
         this.restoreSeats();
       } catch {
@@ -357,7 +373,7 @@ export class Room {
     const playerId = idx as 0 | 1;
     sock.onMessage((data) => this.onData(seat, sock, data));
     sock.onClose(() => this.onClose(seat, sock));
-    this.send(sock, { t: "joined", playerId, rejoinToken: seat.token, round: sim.state.round });
+    this.send(sock, { t: "joined", playerId, rejoinToken: seat.token, round: sim.state.round, set: this.roomSet });
     this.seats.forEach((other, i) => {
       if (!other || other === seat) return;
       this.send(sock, { t: "peer", playerId: i as 0 | 1, name: other.name, connected: !!other.sock });
@@ -577,7 +593,7 @@ export class Room {
       if (this.sim) {
         if (this.sim.state.runOver) this.persist.remove(this.code);
         else {
-          this.persist.save(this.code, this.sim.state);
+          this.persist.save(this.code, { ...this.sim.state, set: this.roomSet });
           this.saveSeats();
         }
       }

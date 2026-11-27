@@ -85,7 +85,7 @@ function makeEnv(opts: { storage?: StorageLike; random?: () => number } = {}) {
 }
 
 const state0 = { tick: 0 } as unknown as GameState;
-const joined = (playerId: 0 | 1 = 0, rejoinToken = "tok1"): ServerMsg => ({ t: "joined", playerId, rejoinToken, round: 1 });
+const joined = (playerId: 0 | 1 = 0, rejoinToken = "tok1"): ServerMsg => ({ t: "joined", playerId, rejoinToken, round: 1, set: "classic" });
 const snap = (tick: number, ackSeq: number): ServerMsg => ({ t: "snap", tick, ackSeq, state: state0, events: [] });
 
 /** Connect and complete the join handshake; returns the connection. */
