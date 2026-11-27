@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GAME_LEVELS, validateLevel } from "@bubble/shared";
+import { ARCADE_LEVELS, GAME_LEVELS, validateLevel } from "@bubble/shared";
 import type { LevelData } from "@bubble/shared";
 import { WebSocketServer } from "ws";
 import { HIGHSCORE_CAP, HighScores, UnlockStore, createFilePersist, dataDir, highScoresFile, unlocksFile } from "./persist";
@@ -111,6 +111,7 @@ export async function createServer(config: ServerConfig): Promise<RunningServer>
   const dir = config.dataDir ?? dataDir();
   const levels = config.levels ?? loadLevels();
   validateLevelSet(levels);
+  validateLevelSet(ARCADE_LEVELS);
   const scores = new HighScores(highScoresFile(dir));
   const manager = new RoomManager(levels, createFilePersist(dir), {
     pin: config.pin,

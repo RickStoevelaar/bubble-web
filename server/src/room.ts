@@ -258,7 +258,9 @@ export class Room {
     const saved = persist.load(code);
     const savedSet: LevelSetId | undefined =
       typeof saved === "object" && saved !== null ? (saved.set === "arcade" ? "arcade" : "classic") : undefined;
-    this.roomSet = savedSet ?? (opts.set === "arcade" ? "arcade" : "classic");
+    // The saved set counts only when the save is usable against that set; a corrupt save must not override the creator's choice.
+    const useSaved = savedSet !== undefined && usableState(saved, savedSet === "arcade" ? ARCADE_LEVELS : classicLevels);
+    this.roomSet = useSaved ? savedSet : opts.set === "arcade" ? "arcade" : "classic";
     this.levels = this.roomSet === "arcade" ? ARCADE_LEVELS : classicLevels;
     const levels = this.levels;
     if (usableState(saved, levels)) {

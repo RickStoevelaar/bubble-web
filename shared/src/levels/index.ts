@@ -10,7 +10,7 @@ export const LEVELS: LevelData[] = [TEST_LEVEL];
 
 /**
  * The real 100 rounds, loaded from levels.json (written by `npm run gen-levels` from tools/gen-levels/rounds; never
- * edit the JSON by hand): rounds 1-99 generated, round 100 the boss arena. The server and client both play this set.
+ * edit the JSON by hand): rounds 1-99 generated, round 100 the boss arena. This is the classic set; the set a room plays is chosen by `levelSet()` (classic or arcade).
  */
 export const GAME_LEVELS: LevelData[] = levelsJson as unknown as LevelData[];
 

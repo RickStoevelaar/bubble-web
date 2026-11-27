@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GAME_LEVELS, TEST_LEVEL, type LevelData } from "@bubble/shared";
+import { ARCADE_LEVELS, GAME_LEVELS, TEST_LEVEL, type LevelData } from "@bubble/shared";
 import { describe, expect, it } from "vitest";
 import { createServer, loadLevels, validateLevelSet } from "../src/index";
 import { PIN } from "./helpers";
@@ -14,6 +14,10 @@ describe("level set validation at startup", () => {
     expect(loadLevels()).toBe(GAME_LEVELS);
     expect(loadLevels()).toHaveLength(100);
     expect(() => validateLevelSet(GAME_LEVELS)).not.toThrow();
+  });
+
+  it("the arcade set validates too (createServer checks it at startup)", () => {
+    expect(() => validateLevelSet(ARCADE_LEVELS)).not.toThrow();
   });
 
   it("rejects an empty set", () => {

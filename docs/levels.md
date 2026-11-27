@@ -51,7 +51,7 @@ npm run check-levels -- --json              # machine-readable result
 npm run check-levels -- --max-nodes 5000    # cap on standing positions per level (default 20000)
 npm run check-levels -- --no-reach          # skip the slow reach analysis (not the real gate)
 npm run check-levels -- --file <levels.json>
-npm run check-levels -- --strict --arcade --file shared/src/levels/arcade-levels.json   # the arcade set (see below)
+npm run check-levels -- --strict --arcade --file shared/src/levels/arcade-levels.json   # the arcade set; always exits 1 (see below)
 ```
 
 Exit code 0 is clean, 1 lint errors (or warnings with `--strict`), 2 usage or file problems. The lint
@@ -130,8 +130,8 @@ ceiling and floor are 2 tiles thick and the wrap gaps are preserved.
 ### Arcade set
 
 Credit: Level screenshots and notes: Adam Dawes, adamdawes.com/retrogaming. Owner ruling: only the layout (tiles) and the monster
-start positions are taken from the screenshots. Theme and flags of arcade round N are copied from classic round N, `drift` is empty,
-and round 100 is the classic boss arena, unchanged. No screenshot, pixel data or arcade colour table is committed: `tools/arcade-import/cache/`,
+start positions are taken from the screenshots. Theme and flags of arcade round N are copied from classic round N, `drift` is empty
+(classic drift cells belong to classic layouts, so the arcade set has none), and round 100 is the classic boss arena, unchanged. No screenshot, pixel data or arcade colour table is committed: `tools/arcade-import/cache/`,
 `tools/arcade-import/out/` and the viewer's copied GIFs (`tools/level-viewer/dist/`) are gitignored.
 
 The screenshots are fetched from `https://adamdawes.com/retrogaming` (`bubble-bobble-level-guide.js` and `roundNN_large.gif`, one per round,
@@ -174,11 +174,31 @@ Overrides (`tools/arcade-import/overrides/NNN.json`, one per round, only where t
 Applied in the order tiles, enemies, removeEnemies, addEnemies, then sorted. The draft may still hold `validateLevel` problems (enemy in a
 solid tile, outside the grid); `gen-arcade` prints them as warnings and the review batches fix them with overrides.
 
+### Rounds that differ from the screenshot
+
+These rounds go beyond "copy layout and starts only": the engine cannot do what the original sprite could (pass 1-tile
+gaps, climb a narrow channel on bubbles, start a 14 px body on a tile boundary), so the data was changed on purpose. Each
+change is in `tools/arcade-import/overrides/NNN.json` with its physics reason (commit 2dab084 and the review batches).
+
+- Spawn walls trimmed (rows 24-25 only): rounds 16, 26, 28, 44, 65, 89, 92. The engine spawns at a fixed 14 px body centre
+  (col 3 / col 28); the arcade's Bub stands 4 px further in, so wall cells beside the spawn overlapped the body and a player
+  who stepped away could never walk back.
+- Exit cells opened: rounds 15, 35, 54. The original drops through 1-tile gaps; the 14 px body always overlaps both
+  neighbours, so the area above was a one-way trap. The fewest cells that give a 2-tile way down were removed.
+- Ledge ladders ADDED (not in the original): rounds 72 and 97. The spawn channel is sealed and the original climbs it on
+  bubbles; in the engine a bubble in a narrow channel pops as the player rises. One-tile ledges 5 rows apart make a ladder.
+- Monsters shifted one column (the other half of the sprite's 16 px span, so the body no longer starts inside a wall):
+  rounds 11, 14, 19, 33, 35, 37, 39, 65, 78, 81, 82, 83, 90, 94, 97, 98, 99.
+- Rounds 35 and 92: blocks the visual review had first added behind sprites were removed again for playability (round 35:
+  (7,12) and (24,12), which trapped players on the side ledges; round 92: (4,24), beside the spawn).
+
 ### Arcade playability gate
 
 The arcade layouts were drawn for the original game's physics, and the engine is not changed for them, so the arcade set is
 gated by the same lint and sim smoke as the classic set, plus an explicit allowlist:
 
+- `check-levels -- --strict --arcade` always exits 1: allowlisted issues still count. It is not the gate; the allowlist and
+  arcade-lint tests below are.
 - `shared/test/arcade-lint-*.test.ts` (about twelve rounds per file, support in `shared/test/support/arcadeLint.ts`) lint
   every arcade round as `check-levels --arcade` does. Every issue must match an entry of
   `shared/test/support/arcade-allowlist.ts` (round, code, severity, the case of the code where it covers several, the

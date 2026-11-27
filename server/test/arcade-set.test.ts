@@ -74,6 +74,31 @@ describe("room level set", () => {
     expect(m2.rooms.get("ABC")!.sim!.levels.length).toBe(GAME_LEVELS.length);
   });
 
+  it("an unusable save with a garbage set string does not override the creator's arcade choice", () => {
+    for (const garbage of [{ set: "bogus" }, { set: 7 }, { set: "arcade", round: 9999 }, {}]) {
+      const persist = new MemPersist();
+      persist.files.set("ABC", JSON.stringify(garbage));
+      const { m } = setup(false, persist);
+      const s = join(m, { set: "arcade" });
+      expect(s.last("joined").set).toBe("arcade");
+      expect(m.rooms.get("ABC")!.sim!.levels.length).toBe(ARCADE_LEVELS.length);
+    }
+  });
+
+  it("a valid-looking but unusable save without a set loses to the creator's choice", () => {
+    const { m, persist } = setup();
+    join(m);
+    m.closeAll();
+    const saved = JSON.parse(persist.files.get("ABC")!);
+    delete saved.set;
+    saved.round = GAME_LEVELS.length + 50; // out of range
+    persist.files.set("ABC", JSON.stringify(saved));
+    const { m: m2 } = setup(false, persist);
+    const s = join(m2, { set: "arcade" });
+    expect(s.last("joined").set).toBe("arcade");
+    expect(m2.rooms.get("ABC")!.sim!.levels.length).toBe(ARCADE_LEVELS.length);
+  });
+
   it("garbage set value is ignored", () => {
     for (const v of ["nope", 7, null, true, {}, ["arcade"], "ARCADE"]) {
       const { m } = setup();
