@@ -46,8 +46,9 @@ function formEls(initial: Record<string, string> = {}) {
   const back = click();
   const error = { textContent: "", hidden: false };
   const hint = { textContent: "", hidden: true };
+  const levels = { textContent: "", addEventListener: () => {} };
   const root = { hidden: true };
-  const els = { root, form, room, pin, name, rememberPin: check, go, back, error, hint } as unknown as JoinFormEls;
+  const els = { root, form, room, pin, name, rememberPin: check, levels, go, back, error, hint } as unknown as JoinFormEls;
   return { els, room, pin, name, check, form, go, back, error, hint, root, log };
 }
 function store(init?: object) {
@@ -143,7 +144,7 @@ describe("JoinForm", () => {
     f.pin.value = "pw";
     f.name.value = "  Bo  ";
     f.form.t.fire("submit", { preventDefault() {} });
-    expect(s.out).toEqual([{ room: "AB1", pin: "pw", name: "Bo" }]);
+    expect(s.out).toEqual([{ room: "AB1", pin: "pw", name: "Bo", set: "classic" }]);
     f.pin.value = "";
     f.form.t.fire("submit", { preventDefault() {} });
     expect(s.out).toHaveLength(1);

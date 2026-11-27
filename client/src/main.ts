@@ -1,4 +1,4 @@
-import { FIELD_H, FIELD_W, GAME_LEVELS, SUPER_CODE } from "@bubble/shared";
+import { FIELD_H, FIELD_W, SUPER_CODE, levelSet, type LevelSetId } from "@bubble/shared";
 import type { GameState } from "@bubble/shared";
 import {
   applyPlacement,
@@ -177,6 +177,7 @@ function boot(): void {
       pin: el<HTMLInputElement>("pin"),
       name: el<HTMLInputElement>("name"),
       rememberPin: el<HTMLInputElement>("remember-pin"),
+      levels: el<HTMLButtonElement>("join-levels"),
       go: el<HTMLButtonElement>("join-go"),
       back: el<HTMLButtonElement>("join-back"),
       error: el("join-error"),
@@ -188,7 +189,7 @@ function boot(): void {
       lastError = null;
       join.setError(null);
       flow.beginJoin(); // a fresh session: nothing of an earlier one (game, everJoined) survives
-      const p = conn.join(v.room, v.pin, v.name, undefined, devRound ?? undefined);
+      const p = conn.join(v.room, v.pin, v.name, undefined, devRound ?? undefined, v.set);
       join.setConnecting(true);
       p.then(({ playerId }) => {
         join.remember(v);
@@ -230,9 +231,16 @@ function boot(): void {
     }
   };
 
+  /**
+   * The room's level set, from the server's `joined` (classic when absent). Prediction and drawing must use exactly
+   * this set; the form's choice only matters when it creates a room.
+   */
+  let roomSetId: LevelSetId = "classic";
+  let roomLevels = levelSet(roomSetId);
+
   /** A game for one hero; its sfx mapper is bound to that hero (a different seat means a different game). */
   const makeGame = (playerId: 0 | 1): ClientGame => {
-    const g = new ClientGame({ levels: GAME_LEVELS, playerId });
+    const g = new ClientGame({ levels: roomLevels, playerId });
     g.onEvents((events) => {
       const now = performance.now();
       for (const e of events) {
@@ -243,8 +251,13 @@ function boot(): void {
     return g;
   };
   // After a suspend/restart the server may seat us as the other hero: retarget prediction, marker, sfx and names.
-  conn.onJoined((playerId) => {
-    if (!flow.reseat(playerId, makeGame)) return;
+  conn.onJoined((playerId, set) => {
+    const changed = set !== roomSetId;
+    roomSetId = set;
+    roomLevels = levelSet(set);
+    // A different set on a rejoin (the room was recreated meanwhile) needs a fresh game even for the same seat.
+    if (changed && flow.game) flow.game = makeGame(playerId);
+    else if (!flow.reseat(playerId, makeGame)) return;
     seatNames.fill(undefined);
     seatNames[playerId] = ownName; // the partner's name arrives with the peer message that follows `joined`
   });
@@ -416,7 +429,7 @@ function boot(): void {
         });
         break;
       case "game":
-        if (view && game) render(ctx, sheet, view, GAME_LEVELS, game.localPlayer);
+        if (view && game) render(ctx, sheet, view, roomLevels, game.localPlayer);
         else {
           ctx.fillStyle = "#000";
           ctx.fillRect(0, 0, FIELD_W, FIELD_H);
@@ -424,7 +437,7 @@ function boot(): void {
         break;
       case "gameover":
         if (view && game) {
-          render(ctx, sheet, view, GAME_LEVELS, game.localPlayer);
+          render(ctx, sheet, view, roomLevels, game.localPlayer);
           drawGameOver(ctx, sheet, view, panel.prompt.remainingSeconds(), panel.prompt.isAnswered);
           panel.refresh();
         }

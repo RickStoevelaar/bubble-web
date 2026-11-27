@@ -1,3 +1,4 @@
+import type { LevelSetId } from "@bubble/shared";
 import { readSuperCode } from "./super-code";
 
 /** Minimal shapes of the DOM pieces the form touches, so tests can use plain fakes. */
@@ -19,6 +20,11 @@ export interface TextLike {
   textContent: string | null;
   hidden: boolean;
 }
+export interface ToggleLike {
+  textContent: string | null;
+  addEventListener(type: "click", h: () => void): void;
+  setAttribute?(name: string, value: string): void;
+}
 export interface FormLike {
   addEventListener(type: "submit", h: (e: { preventDefault(): void }) => void): void;
 }
@@ -34,6 +40,8 @@ export interface JoinFormEls {
   pin: InputLike;
   name: InputLike;
   rememberPin: CheckLike;
+  /** The LEVELS: CLASSIC / ARCADE two-state button. */
+  levels: ToggleLike;
   go: ClickLike;
   back: ClickLike;
   error: TextLike;
@@ -44,9 +52,13 @@ export interface JoinValues {
   room: string;
   pin: string;
   name: string;
+  /** The level set wanted for a NEW room (the server ignores it for an existing one). */
+  set: LevelSetId;
 }
 
 export const FORM_KEY = "bubble.form";
+export const LEVELS_KEY = "bubble.levels";
+export const levelsLabel = (set: LevelSetId): string => `LEVELS: ${set === "arcade" ? "ARCADE" : "CLASSIC"}`;
 /** The one-line note about the Super room, shown only when its code is typed. */
 export const SUPER_HINT = "special room: opens after you beat the game together";
 
@@ -64,6 +76,7 @@ interface Saved {
  */
 export class JoinForm {
   private connecting = false;
+  private set: LevelSetId = "classic";
 
   constructor(
     private readonly els: JoinFormEls,
@@ -77,8 +90,19 @@ export class JoinForm {
     els.name.value = saved.name ?? "";
     els.rememberPin.checked = saved.rememberPin === true;
     els.pin.value = saved.rememberPin === true ? (saved.pin ?? "") : "";
+    this.set = this.loadSet();
+    this.paintSet();
     this.updateHint();
 
+    els.levels.addEventListener("click", () => {
+      this.set = this.set === "arcade" ? "classic" : "arcade";
+      this.paintSet();
+      try {
+        this.store?.setItem(LEVELS_KEY, this.set);
+      } catch {
+        /* not remembered */
+      }
+    });
     els.room.addEventListener("input", () => {
       els.room.value = els.room.value.toUpperCase().trim();
       this.updateHint();
@@ -93,7 +117,7 @@ export class JoinForm {
       const room = els.room.value.trim().toUpperCase();
       els.room.value = room;
       if (room === "" || els.pin.value === "") return;
-      this.onSubmit({ room, pin: els.pin.value, name: els.name.value.trim() });
+      this.onSubmit({ room, pin: els.pin.value, name: els.name.value.trim(), set: this.set });
     });
   }
 
@@ -124,7 +148,7 @@ export class JoinForm {
   }
 
   /** After a successful join: remember room and name, and the PIN only if ticked. */
-  remember(v: JoinValues): void {
+  remember(v: Omit<JoinValues, "set">): void {
     const tick = this.els.rememberPin.checked;
     this.write({ room: v.room, name: v.name, pin: tick ? v.pin : undefined, rememberPin: tick });
   }
@@ -132,6 +156,19 @@ export class JoinForm {
   /** Clears the typed PIN (a session ended: ask again) unless the user chose to remember it. */
   resetPin(): void {
     if (!this.els.rememberPin.checked) this.els.pin.value = "";
+  }
+
+  private paintSet(): void {
+    this.els.levels.textContent = levelsLabel(this.set);
+    this.els.levels.setAttribute?.("aria-pressed", String(this.set === "arcade"));
+  }
+
+  private loadSet(): LevelSetId {
+    try {
+      return this.store?.getItem(LEVELS_KEY) === "arcade" ? "arcade" : "classic";
+    } catch {
+      return "classic";
+    }
   }
 
   private updateHint(): void {

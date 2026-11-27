@@ -44,8 +44,10 @@ describe("client on the real 100-round set", () => {
     }
   });
 
-  it("main.ts renders and plays from GAME_LEVELS with one stable array", () => {
+  it("main.ts plays and renders from the room's level set (levelSet), never a hard-wired array", () => {
     const src = readFileSync(join(here, "../src/main.ts"), "utf8");
-    expect((src.match(/GAME_LEVELS/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(src).not.toMatch(/GAME_LEVELS/);
+    expect(src).toMatch(/levelSet\(/);
+    expect((src.match(/roomLevels/g) ?? []).length).toBeGreaterThanOrEqual(4);
   });
 });

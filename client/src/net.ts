@@ -1,4 +1,4 @@
-import type { ClientMsg, ServerMsg } from "@bubble/shared";
+import { isLevelSetId, type ClientMsg, type LevelSetId, type ServerMsg } from "@bubble/shared";
 
 export type SnapMsg = Extract<ServerMsg, { t: "snap" }>;
 export type PeerMsg = Extract<ServerMsg, { t: "peer" }>;
@@ -57,6 +57,7 @@ interface JoinParams {
   pin: string;
   name: string;
   startRound?: number;
+  set?: LevelSetId;
 }
 
 /**
@@ -101,7 +102,7 @@ export class Connection {
   private readonly snapCbs: ((m: SnapMsg) => void)[] = [];
   private readonly errCbs: ((code: ErrCode) => void)[] = [];
   private readonly peerCbs: ((m: PeerMsg) => void)[] = [];
-  private readonly joinedCbs: ((playerId: 0 | 1) => void)[] = [];
+  private readonly joinedCbs: ((playerId: 0 | 1, set: LevelSetId) => void)[] = [];
   private readonly stateCbs: ((s: ConnState) => void)[] = [];
 
   constructor(
@@ -124,7 +125,7 @@ export class Connection {
     return this.state;
   }
 
-  join(room: string, pin: string, name: string, rejoinToken?: string, startRound?: number): Promise<{ playerId: 0 | 1; rejoinToken: string }> {
+  join(room: string, pin: string, name: string, rejoinToken?: string, startRound?: number, set?: LevelSetId): Promise<{ playerId: 0 | 1; rejoinToken: string }> {
     this.teardown();
     const stale = this.pending;
     this.pending = null;
@@ -132,6 +133,7 @@ export class Connection {
     const code = room.trim().toUpperCase();
     this.params = { room: code, pin, name };
     if (startRound !== undefined) this.params.startRound = startRound; // dev shortcut; the server ignores it unless ALLOW_DEV
+    if (set !== undefined) this.params.set = set; // only a new room takes it; the server ignores it otherwise
     this.token = rejoinToken ?? this.loadToken(code);
     this.attempt = 0;
     this.seat = null;
@@ -172,8 +174,8 @@ export class Connection {
   onPeer(cb: (m: PeerMsg) => void): void {
     this.peerCbs.push(cb);
   }
-  /** Called with the seat of EVERY `joined` message (first join and each rejoin), just before the "joined" state is announced. */
-  onJoined(cb: (playerId: 0 | 1) => void): void {
+  /** Called with the seat and the room's level set (classic when an old server sends none) of EVERY `joined` message (first join and each rejoin), just before the "joined" state is announced. */
+  onJoined(cb: (playerId: 0 | 1, set: LevelSetId) => void): void {
     this.joinedCbs.push(cb);
   }
   onState(cb: (s: ConnState) => void): void {
@@ -207,6 +209,7 @@ export class Connection {
       const msg: ClientMsg = { t: "join", room: params.room, pin: params.pin, name: params.name };
       if (this.token) msg.rejoinToken = this.token;
       if (params.startRound !== undefined) msg.startRound = params.startRound;
+      if (params.set !== undefined) msg.set = params.set;
       this.send(msg);
     };
     sock.onmessage = (ev) => {
@@ -247,7 +250,8 @@ export class Connection {
         this.attempt = 0;
         this.synced = false;
         this.clearJoinTimer();
-        for (const cb of this.joinedCbs) this.safely(() => cb(j.playerId));
+        const set: LevelSetId = isLevelSetId(j.set) ? j.set : "classic"; // an old server sends none
+        for (const cb of this.joinedCbs) this.safely(() => cb(j.playerId, set));
         this.setState("joined");
         this.armWatchdog(STALL_MS);
         const p = this.pending;

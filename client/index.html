@@ -91,6 +91,7 @@
         -webkit-user-select: auto;
         user-select: auto;
         -webkit-touch-callout: default;
+        overflow-y: auto; /* a short phone window scrolls the form instead of cutting it off */
       }
       #join[hidden],
       #status[hidden] {
@@ -101,6 +102,8 @@
         flex-direction: column;
         gap: 10px;
         width: min(320px, 86vw);
+        margin: auto;
+        padding: 12px 0;
       }
       #join h1 {
         margin: 0 0 4px;
@@ -128,6 +131,20 @@
         border: 0;
         background: #4a8cff;
         color: #fff;
+      }
+      #join button.toggle {
+        min-height: 44px;
+        background: #12121c;
+        border: 1px solid #556;
+        font-size: 16px;
+      }
+      #join button.toggle[aria-pressed="true"] {
+        border-color: #ffd36b;
+        color: #ffd36b;
+      }
+      #join button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
       }
       #join button:disabled {
         opacity: 0.6;
@@ -258,6 +275,8 @@
         <label>Household PIN<input id="pin" name="pin" type="password" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required /></label>
         <label class="check"><input id="remember-pin" type="checkbox" />remember PIN on this device</label>
         <div class="note">stored on this device only</div>
+        <button id="join-levels" type="button" class="toggle" aria-pressed="false">LEVELS: CLASSIC</button>
+        <div class="note">applies to a new room</div>
         <label>Your name<input id="name" name="name" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" /></label>
         <button id="join-go" type="submit">Join</button>
         <button id="join-back" type="button" class="secondary">Back</button>
