@@ -7,6 +7,9 @@ Deployment happens only when the owner says go, by following this document by ha
 exactly as the Dockerfile does and run in the final image's directory layout without `node_modules` (healthz, static files, `/scores`,
 websocket join all worked), but `docker build` and `docker compose up` have **not** been run. Expect to fix small things on first build.
 
+Note: the bundle now ships both level sets, classic (`levels.json`) and arcade (`arcade-levels.json`, about 200 KB more). Nothing to
+configure on the box; the join form picks the set per room.
+
 ## Prerequisites
 
 - Docker with the Compose plugin on the box.

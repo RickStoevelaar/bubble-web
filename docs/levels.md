@@ -7,6 +7,9 @@ The game plays 100 original rounds, committed as `shared/src/levels/levels.json`
 (`client/src/main.ts`) both take their rounds from `GAME_LEVELS`. `LEVELS` (one small `TEST_LEVEL`) still exists as a
 unit-test fixture only; `server/test/levels-guard.test.ts` fails if `server/src` or `client/src` ever import it.
 
+A second set, ARCADE (`shared/src/levels/arcade-levels.json`, `levelSet("arcade")`), ships beside the classic one and is chosen
+per room. See "Arcade set" below.
+
 Format: `LevelData` (`shared/src/level.ts`): `round`, `theme`, 28 rows of 32 characters (`#` solid, `.` empty),
 `enemies` (`type`, `col`, `row`, `delayTicks`), `drift` cells and optional bubble `flags`.
 
@@ -116,7 +119,7 @@ exactly the same set (the sim runs on both), so it would take the server reading
 fetching it before joining and passing it to `ClientGame` and the renderer. Rooms saved on disk also refer to rounds by
 number, so changing the set under a saved room changes what that room plays. That is a design decision for the owner.
 
-## Arcade import (in progress)
+## Arcade import
 
 `tools/arcade-import` fetches the adamdawes.com round screenshots (`npm run arcade-import -w tools` -> `tools/arcade-import/cache/`,
 gitignored) and calibrates the tile grid. The screenshots are 387x315: 32 columns x 26 rows at a 12 px pitch, origin (1,1),
@@ -130,6 +133,14 @@ Credit: Level screenshots and notes: Adam Dawes, adamdawes.com/retrogaming. Owne
 start positions are taken from the screenshots. Theme and flags of arcade round N are copied from classic round N, `drift` is empty,
 and round 100 is the classic boss arena, unchanged. No screenshot, pixel data or arcade colour table is committed: `tools/arcade-import/cache/`,
 `tools/arcade-import/out/` and the viewer's copied GIFs (`tools/level-viewer/dist/`) are gitignored.
+
+The screenshots are fetched from `https://adamdawes.com/retrogaming` (`bubble-bobble-level-guide.js` and `roundNN_large.gif`, one per round,
+300 ms apart) by `tools/arcade-import/fetch.ts`. Anyone can rebuild the set from the cache, but the GIFs themselves are never committed.
+Credit for the level designs and the guide goes to Adam Dawes; the committed JSON is our reduction of his screenshots, not a copy of them.
+
+In game, the join form has a `LEVELS: CLASSIC / ARCADE` toggle (`client/src/screens/join-form.ts`). The choice applies to a new room only:
+the first joiner creates the room and its choice sets the set for everyone in it (a later joiner's choice is ignored). The set is saved with
+the room, so a resumed run keeps the set it started with.
 
 Pipeline: `fetch` (cache) -> `calibrate` (grid) -> `extractTiles` (`grid.ts`) -> `extractEnemies` (`sprites.ts`, species by colour, one
 spawn per monster, `delayTicks` 0) -> `inheritFromClassic` (`meta.ts`) -> `overrides/NNN.json` -> `build.ts` (`buildArcade`, enemies sorted by
@@ -187,3 +198,10 @@ gated by the same lint and sim smoke as the classic set, plus an explicit allowl
   The owner ruled that they stay allowlisted as known gaps (engine unchanged). `ARCADE_OPEN_UNLINTED` in the same file lists
   the OPEN gaps the lint does not report (monsters in 2-tile cups); `arcade-lint-100.test.ts` pins both OPEN sets (keys and
   count), so adding or removing one is a deliberate edit.
+
+Open playability items, as pinned at the time of writing (the pins in `shared/test/support/arcadeLint.ts` are authoritative):
+
+- 54 allowlist entries marked `OPEN (owner decision):` across 16 rounds: 19, 35, 61, 65, 66, 72, 73, 78, 82, 83, 86, 92, 94, 97, 98, 99.
+- 3 OPEN monsters the lint does not report, in 2-tile cups or shafts: rounds 16, 54 and 65.
+
+These are real one-way traps or spots the engine cannot reach, kept visible for a layout decision. They are not fixed here.
