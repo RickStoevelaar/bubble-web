@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ARCADE_LEVELS, GAME_LEVELS, validateLevel } from "@bubble/shared";
 import type { LevelData } from "@bubble/shared";
 import { WebSocketServer } from "ws";
-import { HIGHSCORE_CAP, HighScores, UnlockStore, createFilePersist, dataDir, highScoresFile, unlocksFile } from "./persist";
+import { HIGHSCORE_CAP, HighScores, UnlockStore, arcadeHighScoresFile, createFilePersist, dataDir, highScoresFile, unlocksFile } from "./persist";
 import type { ScoreEntry } from "./persist";
 import { realTimers } from "./room";
 import type { Timers, UnlockSink } from "./room";
@@ -83,12 +83,20 @@ function clientIp(req: IncomingMessage, trustProxy: boolean): string {
  * GET/HEAD /scores: the public top-20 table as JSON. Only names, score, round and date are exposed (fields are
  * copied one by one, so nothing else in the file can leak). A read problem is an empty table, never an error.
  */
-function serveScores(store: HighScores, req: IncomingMessage, res: ServerResponse): void {
+function serveScores(tables: { classic: HighScores; arcade: HighScores }, req: IncomingMessage, res: ServerResponse): void {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { allow: "GET, HEAD", "cache-control": "no-store" });
     return void res.end();
   }
   let scores: ScoreEntry[] = [];
+  // ?set=arcade picks the arcade table; anything else (absent, unknown, garbage) is classic.
+  let set = "classic";
+  try {
+    set = new URL(req.url ?? "/", "http://x").searchParams.get("set") ?? "classic";
+  } catch {
+    /* malformed query: classic */
+  }
+  const store = set === "arcade" ? tables.arcade : tables.classic;
   try {
     scores = store
       .list()
@@ -113,10 +121,12 @@ export async function createServer(config: ServerConfig): Promise<RunningServer>
   validateLevelSet(levels);
   validateLevelSet(ARCADE_LEVELS);
   const scores = new HighScores(highScoresFile(dir));
+  const arcadeScores = new HighScores(arcadeHighScoresFile(dir));
   const manager = new RoomManager(levels, createFilePersist(dir), {
     pin: config.pin,
     allowDev: config.allowDev === true,
     scores,
+    arcadeScores,
     unlocks: config.unlocks ?? new UnlockStore(unlocksFile(dir)),
   });
   const staticRoot = config.staticRoot ?? DEFAULT_STATIC_ROOT;
@@ -129,7 +139,7 @@ export async function createServer(config: ServerConfig): Promise<RunningServer>
         res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
         return void res.end("ok");
       }
-      if (req.url?.split("?")[0] === "/scores") return serveScores(scores, req, res);
+      if (req.url?.split("?")[0] === "/scores") return serveScores({ classic: scores, arcade: arcadeScores }, req, res);
       serveStatic(staticRoot, req, res);
     } catch {
       try {

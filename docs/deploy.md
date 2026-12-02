@@ -35,7 +35,7 @@ The container runs as the non-root `node` user (uid 1000) and `./data` is mounte
 mkdir -p data && chown 1000:1000 data
 ```
 
-`data/` holds `highscores.json`, `unlocks.json` and the suspended runs (continue/resume state, plus `room-*.seats.json`: the rejoin tokens, so a phone can reclaim its hero after a restart).
+`data/` holds `highscores.json` (classic levels) and `highscores-arcade.json` (arcade levels, same format), `unlocks.json` and the suspended runs (continue/resume state, plus `room-*.seats.json`: the rejoin tokens, so a phone can reclaim its hero after a restart).
 
 ## 3. Start
 

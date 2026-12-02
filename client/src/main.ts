@@ -35,7 +35,7 @@ import { installEndingSkip, installScoresInput, installTitleStart, parseDevRound
 import { JoinForm } from "./screens/join-form";
 import type { Screen } from "./screens/machine";
 import { planScreenLayout } from "./screens/plan";
-import { drawScores, fetchScores, matchOwn, turnPage, type OwnRun, type ScoresData } from "./screens/scores";
+import { drawScores, fetchScores, matchOwn, scoresUrl, turnPage, type OwnRun, type ScoresData } from "./screens/scores";
 import { drawTitle } from "./screens/title";
 import { installInstallButton, registerServiceWorker } from "./pwa";
 
@@ -88,6 +88,16 @@ function boot(): void {
   // --- the screen flow -----------------------------------------------------
   let screenSince = performance.now();
   let titleScores: ScoresData = { status: "loading" };
+  /** The set whose table the title ticker shows: the join form's LEVELS toggle. */
+  let titleSet: LevelSetId = "classic";
+  const loadTitleScores = (): void => {
+    const want = join.levelSetChoice;
+    titleSet = want;
+    titleScores = { status: "loading" };
+    void fetchScores(fetch, scoresUrl(want)).then((d) => {
+      if ((flow.screen === "title" || flow.screen === "join") && titleSet === want) titleScores = d;
+    });
+  };
   let scoresData: ScoresData = { status: "loading" };
   let scoresPage = 0;
   let ownRun: OwnRun | null = null;
@@ -215,6 +225,9 @@ function boot(): void {
       join.setConnecting(false);
       flow.go({ t: "back" });
     },
+    () => {
+      if (flow.screen === "join" || flow.screen === "title") loadTitleScores();
+    },
   );
 
   /** The one place that decides the banner text and the form's error line; the screen decides what is shown. */
@@ -314,10 +327,7 @@ function boot(): void {
         lastPhase = null;
         lastView = null;
         ownRun = null;
-        titleScores = { status: "loading" };
-        void fetchScores().then((d) => {
-          if (flow.screen === "title") titleScores = d;
-        });
+        loadTitleScores();
         disposeScreen = installTitleStart(window, () => flow.go({ t: "start" }));
         break;
       case "join":
@@ -345,7 +355,7 @@ function boot(): void {
         }
         scoresData = { status: "loading" };
         scoresPage = 0;
-        void fetchScores().then((d) => {
+        void fetchScores(fetch, scoresUrl(roomSetId)).then((d) => {
           if (flow.screen !== "scores") return;
           scoresData = d;
           if (d.status === "ready") {
@@ -424,6 +434,7 @@ function boot(): void {
         drawTitle(ctx, sheet, {
           t: now - screenSince,
           scores: titleScores.status === "ready" ? titleScores.rows : null,
+          set: titleSet,
           touch: coarse.matches || seenTouch || "ontouchstart" in window,
           devRound,
         });
@@ -453,7 +464,7 @@ function boot(): void {
         }
         break;
       case "scores":
-        drawScores(ctx, sheet, { data: scoresData, page: scoresPage, own: ownRun, now });
+        drawScores(ctx, sheet, { data: scoresData, page: scoresPage, own: ownRun, set: roomSetId, now });
         break;
     }
   };

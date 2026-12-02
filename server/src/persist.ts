@@ -138,6 +138,11 @@ export function highScoresFile(dir: string): string {
   return join(dir, "highscores.json");
 }
 
+/** The arcade levels keep their own table next to the classic one (same format and cap). */
+export function arcadeHighScoresFile(dir: string): string {
+  return join(dir, "highscores-arcade.json");
+}
+
 /** What unlocking records: only that Super mode is open and when. No names, tokens or PIN. */
 export interface Unlocks {
   super: boolean;

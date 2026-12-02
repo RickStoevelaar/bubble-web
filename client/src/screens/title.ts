@@ -1,4 +1,4 @@
-import { FIELD_H, FIELD_W } from "@bubble/shared";
+import { FIELD_H, FIELD_W, type LevelSetId } from "@bubble/shared";
 import type { SpriteSheet } from "../render/sprites";
 import { drawEx } from "../render/sprites";
 import { bigWidth, drawLogoLine } from "./bigtext";
@@ -15,6 +15,8 @@ export interface TitleModel {
   t: number;
   /** Fetched table, or null while loading/failed (the ticker is simply absent). */
   scores: readonly ScoreRow[] | null;
+  /** Which set's table `scores` is (default classic); arcade labels the ticker. */
+  set?: LevelSetId;
   /** "TOUCH TO START" on touch devices, "PRESS ANY KEY" otherwise. */
   touch: boolean;
   /** The dev round from `?round=N`, shown as a hint; null in normal play. */
@@ -54,7 +56,7 @@ export function drawTitle(ctx: CanvasRenderingContext2D, sheet: SpriteSheet, m: 
   if (top.length > 0) {
     const i = tickerIndex(m.t, top.length);
     const r = top[i]!;
-    drawCentered(ctx, sheet, "BEST TEAMS", 100);
+    drawCentered(ctx, sheet, m.set === "arcade" ? "ARCADE BEST TEAMS" : "BEST TEAMS", 100);
     drawCentered(ctx, sheet, `${i + 1} ${namesText(r.names)}`, 112);
     drawCentered(ctx, sheet, `${scoreText(r.score)} ROUND ${Math.floor(r.round)}`, 124);
   }

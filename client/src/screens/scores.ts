@@ -1,4 +1,4 @@
-import { FIELD_H, FIELD_W } from "@bubble/shared";
+import { FIELD_H, FIELD_W, type LevelSetId } from "@bubble/shared";
 import { drawText, textWidth } from "../render/renderer";
 import type { SpriteSheet } from "../render/sprites";
 import { clip, drawCentered, fontSafe } from "./text";
@@ -22,6 +22,16 @@ export interface OwnRun {
   names?: string[];
   score: number;
   round: number;
+}
+
+/** The endpoint for one level set's table (classic keeps the plain, backward-compatible URL). */
+export function scoresUrl(set: LevelSetId): string {
+  return set === "arcade" ? "/scores?set=arcade" : "/scores";
+}
+
+/** Heading of the table of a set; classic keeps the existing wording. */
+export function scoresHeading(set: LevelSetId | undefined): string {
+  return set === "arcade" ? "ARCADE HIGH SCORES" : "HIGH SCORES";
 }
 
 /**
@@ -127,6 +137,8 @@ export interface ScoresModel {
   data: ScoresData;
   page: number;
   own?: OwnRun | null;
+  /** Which set's table this is (default classic). */
+  set?: LevelSetId;
   /** Milliseconds, drives the blink of the highlighted row. */
   now?: number;
 }
@@ -134,7 +146,7 @@ export interface ScoresModel {
 export function drawScores(ctx: CanvasRenderingContext2D, sheet: SpriteSheet, m: ScoresModel): void {
   ctx.fillStyle = "#10142a";
   ctx.fillRect(0, 0, FIELD_W, FIELD_H);
-  drawCentered(ctx, sheet, "HIGH SCORES", 8);
+  drawCentered(ctx, sheet, scoresHeading(m.set), 8);
   ctx.fillStyle = "#3a4a8a";
   ctx.fillRect(8, 20, FIELD_W - 16, 1);
 

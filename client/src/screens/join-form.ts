@@ -84,6 +84,8 @@ export class JoinForm {
     private readonly superCode: string,
     private readonly onSubmit: (v: JoinValues) => void,
     private readonly onBack: () => void,
+    /** Told when the LEVELS toggle changes (the title's high-score ticker follows it). */
+    private readonly onSetChange?: (set: LevelSetId) => void,
   ) {
     const saved = this.load();
     els.room.value = saved.room ?? "";
@@ -102,6 +104,7 @@ export class JoinForm {
       } catch {
         /* not remembered */
       }
+      this.onSetChange?.(this.set);
     });
     els.room.addEventListener("input", () => {
       els.room.value = els.room.value.toUpperCase().trim();
@@ -119,6 +122,11 @@ export class JoinForm {
       if (room === "" || els.pin.value === "") return;
       this.onSubmit({ room, pin: els.pin.value, name: els.name.value.trim(), set: this.set });
     });
+  }
+
+  /** The currently selected LEVELS choice (remembered in localStorage). */
+  get levelSetChoice(): LevelSetId {
+    return this.set;
   }
 
   /** Shows the form (optionally with an error line) and focuses the first empty field. */

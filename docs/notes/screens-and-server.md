@@ -30,7 +30,7 @@ runs out. The ending is a placeholder text card: `drawEnding(ctx, sheet, state, 
 ## `GET /scores`
 
 `{ "scores": [{ names, score, round, date }] }`, top 20, `Cache-Control: no-store`. GET/HEAD only (405 otherwise).
-Read failures give `{"scores":[]}`. Only those four fields are ever copied out of `highscores.json`.
+`GET /scores?set=arcade` returns the arcade table (`highscores-arcade.json`); no param or any other value is the classic table. Read failures give `{"scores":[]}`. Only those four fields are ever copied out of `highscores.json`.
 
 ## Dev round shortcut
 

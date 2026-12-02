@@ -60,8 +60,10 @@ export interface UnlockSink {
 }
 
 export interface RoomOptions {
-  /** High-score table; runs are not recorded when omitted. */
+  /** High-score table of the classic set; runs are not recorded when omitted. */
   scores?: ScoreSink;
+  /** High-score table of the arcade set (a room records into the table of its own set). */
+  arcadeScores?: ScoreSink;
   /** Told when a run ends in the true ending. */
   unlocks?: UnlockSink;
   /** A NEW run starts in hard mode (a run restored from a save keeps whatever the save says). */
@@ -431,7 +433,7 @@ export class Room {
       .filter((n) => n !== "")
       .slice(0, 2);
     try {
-      this.opts.scores?.record({ names, score, round: sim.state.round, date: new Date(this.now()).toISOString() });
+      (this.roomSet === "arcade" ? this.opts.arcadeScores : this.opts.scores)?.record({ names, score, round: sim.state.round, date: new Date(this.now()).toISOString() });
     } catch (err) {
       console.error(`room ${this.code}: recording high score failed`, err);
     }
